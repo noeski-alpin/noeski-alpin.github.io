@@ -39,6 +39,7 @@ e=[Paragraph('NÖ Ski Alpin – Protokoll',T),
      ['14:52','Modell der neuen Aufgabe auf Claude Opus 5.5 umgestellt','Erledigt. Beim Anlegen war Claude Fable 5.2 voreingestellt; jetzt wie bei der alten Aufgabe.'],
      ['14:53','Dieses Protokoll in die Dokumente der App aufgenommen','Erledigt (docs/Protokoll.pdf, Verweis unter „Dokumente & Einstellungen“).'],
      ['14:55','Regel festgelegt: Künftige Änderungen an Protokoll oder Einstellungen werden im Protokoll bzw. in der Anleitung (Handbuch) festgehalten','Erledigt. Die Regel steht in CLAUDE.md im Programmcode und gilt für jede Claude-Sitzung in diesem Repository; die Quelle des Protokolls liegt unter docs/protokoll.py.'],
+     ['15:00','Logo für Browser-Tab und Link-Vorschau (z. B. WhatsApp) ergänzt: Seitenkopf von index.html bereinigt (bisher doppelter Dokumentkopf), Vorschau-Angaben mit NÖ-Ski-Logo und neue Datei favicon.ico','Erledigt. Aussehen der App unverändert (Vergleich alt/neu im Browser). WhatsApp zeigt die Vorschau bei bereits geteilten Links eventuell erst verzögert.'],
      ['15:53','Prüfung des ersten Laufs der neuen Aufgabe','Offen. Bei Erfolg (Lauf erfolgreich, neuer Stand auf GitHub) wird die alte Aufgabe gelöscht. Bei Fehler wird die alte Aufgabe wieder aktiviert und die neue pausiert.'],
    ],[16*mm,72*mm,82*mm]),
    Paragraph('Stand der Aufgaben',H),
@@ -47,7 +48,7 @@ e=[Paragraph('NÖ Ski Alpin – Protokoll',T),
      ['NÖ Ski Alpin: Analyse & App-Aktualisierung (stündlich) – alt, angelegt 5.12.2026','stündlich, Minute 43','Claude Opus 5.5','pausiert, wird nach der Prüfung gelöscht'],
    ],[78*mm,30*mm,26*mm,36*mm]),
    Spacer(1,8),
-   Paragraph('Unverändert geblieben: Auftragstext und Umfang der Aufgabe (Ergebnisse, neue Rennen, Veränderungen und Absagen, Athletenstatistik), der Programmcode der App außer dem Verweis auf dieses Protokoll, die Datenbank (Firebase) und alle Zugänge.',B),
+   Paragraph('Unverändert geblieben: Auftragstext und Umfang der Aufgabe (Ergebnisse, neue Rennen, Veränderungen und Absagen, Athletenstatistik), der Programmcode der App außer dem Verweis auf dieses Protokoll und dem Seitenkopf (Logo), die Datenbank (Firebase) und alle Zugänge.',B),
 ]
 doc=SimpleDocTemplate(sys.argv[1],pagesize=A4,leftMargin=20*mm,rightMargin=20*mm,topMargin=18*mm,bottomMargin=18*mm,title='NÖ Ski Alpin – Protokoll',author='LSV NÖ Ski Alpin')
 doc.build(e,onFirstPage=foot,onLaterPages=foot)
