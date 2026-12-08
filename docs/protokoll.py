@@ -27,7 +27,7 @@ def foot(c,d):
     c.setFont('DV',7.5); c.setFillColor(GREY); c.drawString(20*mm,10*mm,'NÖ Ski Alpin · Protokoll'); c.drawRightString(190*mm,10*mm,'Seite %d'%d.page); c.restoreState()
 W=170*mm
 e=[Paragraph('NÖ Ski Alpin – Protokoll',T),
-   Paragraph('Änderungen an Verwaltung und automatischer Aktualisierung · Stand 8. Dezember 2026, 15:00 Uhr',S),
+   Paragraph('Änderungen an Verwaltung und automatischer Aktualisierung · Stand 8. Dezember 2026, 15:40 Uhr',S),
    Paragraph('Dieses Protokoll hält fest, was an der Einrichtung der App geändert wurde (Aufgaben, Zugriffe, Modell). Die stündlichen Daten-Aktualisierungen stehen in der App unter dem Info-Button „i“. Neueste Einträge stehen oben.',B),
    Paragraph('8. Dezember 2026 – Stündliche Aufgabe neu angelegt',H),
    Paragraph('Auftrag (Thomas): Das Repository noeski-alpin/noeski-alpin.github.io mit Schreibzugriff einbinden, die geplante Aufgabe „NÖ Ski Alpin: Analyse & App-Aktualisierung (stündlich)“ dort mit demselben Auftragstext und Zeitplan neu anlegen und die alte Aufgabe erst löschen, wenn die neue läuft – ohne Lücke und ohne doppelte Läufe.',B),
@@ -40,6 +40,7 @@ e=[Paragraph('NÖ Ski Alpin – Protokoll',T),
      ['14:53','Dieses Protokoll in die Dokumente der App aufgenommen','Erledigt (docs/Protokoll.pdf, Verweis unter „Dokumente & Einstellungen“).'],
      ['14:55','Regel festgelegt: Künftige Änderungen an Protokoll oder Einstellungen werden im Protokoll bzw. in der Anleitung (Handbuch) festgehalten','Erledigt. Die Regel steht in CLAUDE.md im Programmcode und gilt für jede Claude-Sitzung in diesem Repository; die Quelle des Protokolls liegt unter docs/protokoll.py.'],
      ['15:00','Logo für Browser-Tab und Link-Vorschau (z. B. WhatsApp) ergänzt: Seitenkopf von index.html bereinigt (bisher doppelter Dokumentkopf), Vorschau-Angaben mit NÖ-Ski-Logo und neue Datei favicon.ico','Erledigt. Aussehen der App unverändert (Vergleich alt/neu im Browser). WhatsApp zeigt die Vorschau bei bereits geteilten Links eventuell erst verzögert.'],
+     ['15:40','Handbuch (Anleitung) angepasst: Anmeldung mit Nachname und Passwort statt „Name + 4-stelliger Code“, Standard-Passwort und eigenes Passwort beim ersten Anmelden, Rolle Präsident:in, neue Dateien (Protokoll, Symbole, CLAUDE.md)','Erledigt. Das Handbuch wurde im gleichen Stil neu aufgebaut; die Quelle liegt jetzt unter docs/handbuch.py. An der Anmeldung selbst wurde nichts geändert.'],
      ['15:53','Prüfung des ersten Laufs der neuen Aufgabe','Offen. Bei Erfolg (Lauf erfolgreich, neuer Stand auf GitHub) wird die alte Aufgabe gelöscht. Bei Fehler wird die alte Aufgabe wieder aktiviert und die neue pausiert.'],
    ],[16*mm,72*mm,82*mm]),
    Paragraph('Stand der Aufgaben',H),

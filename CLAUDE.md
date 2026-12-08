@@ -18,7 +18,7 @@ Nicht ins Protokoll gehören die stündlichen Daten-Aktualisierungen (Ergebnisse
 
     python3 docs/protokoll.py docs/Protokoll.pdf
 
-Das PDF danach ansehen (z. B. mit `pdftoppm`) und zusammen mit dem Skript committen. Für das Handbuch liegt keine Quelldatei im Repository; bei Änderungen im gleichen Stil neu aufbauen und die Quelle als `docs/handbuch.py` ablegen.
+Das PDF danach ansehen (z. B. mit `pdftoppm`) und zusammen mit dem Skript committen. Das Handbuch entsteht genauso aus `docs/handbuch.py` (`python3 docs/handbuch.py docs/Handbuch.pdf`); dort auch `STAND` anpassen.
 
 ## Stündliche Aufgabe
 
