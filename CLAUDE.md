@@ -23,3 +23,6 @@ Gilt für jede Arbeit an dieser App. Auftraggeber: Thomas (LSV NÖ Ski Alpin). I
 
 ## Andere Apps von Thomas
 - Eigene Web-Apps von Thomas (z. B. Chaoten Cash) liegen NICHT hier, sondern in der GitHub-Organisation `lerch-apps` (https://lerch-apps.github.io).
+
+## Banner
+- Skifahrer und Skifahrerin im Banner: Bildfolgen (Sprite-Sheets `skier-m-anim.webp`, `skier-f-anim.webp`, 10 Spalten, 198×128 px je Bild, 12 Bilder/s) aus Google-Flow-Videos (Veo, Green Screen, Flow-Projekt „Alpine Ski Team Racers“), Hintergrund per Skript entfernt. Schneeflocken als Canvas im Code.
