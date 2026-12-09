@@ -1164,23 +1164,23 @@ const tick=t=>{const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(!document.hid
 
 (()=>{/* 3D-Skifahrer:in aus Google-Flow-Video (Veo): echte Bewegung als Bildfolge, fährt über den Banner */
 const snow=document.getElementById('snow');if(!snow||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-const SK={m:{src:'skier-m-anim.webp',n:75,cols:10,w:198,h:128,fps:12},f:{src:'skier-f-anim.webp',n:85,cols:10,w:198,h:128,fps:12}};
-for(const k in SK){const im=new Image();im.onload=()=>SK[k].ok=1;im.src=SK[k].src}
+const SK={m:{src:'skier-m-anim.webp?v=2',n:111,cols:10,w:186,h:120,fps:24},f:{src:'skier-f-anim.webp?v=2',n:91,cols:10,w:186,h:120,fps:24}};
+for(const k in SK){const im=new Image();im.onload=()=>{(im.decode?im.decode():Promise.resolve()).then(()=>SK[k].ok=1)};im.src=SK[k].src}
 let gi=Math.random()<.5?0:1,last=-1;const pick=()=>{const g=gi++%2?'f':'m';return SK[g].ok?g:(SK[g==='m'?'f':'m'].ok?(g==='m'?'f':'m'):null)};
 const run=(solo)=>{if(document.hidden)return;const g=pick();if(!g)return;const S=SK[g],hd=snow.parentElement,W=hd.clientWidth,H=hd.clientHeight;
- const DH=Math.max(58,Math.min(84,H*.78)),DW=DH*S.w/S.h,rows=Math.ceil(S.n/S.cols);
+ const DH=Math.round(Math.max(58,Math.min(84,H*.78))),DW=Math.round(DH*S.w/S.h),rows=Math.ceil(S.n/S.cols);
  const mid=H/2-DH*.55,top=-DH*.25,bot=H-DH*.7,L=-DW-10,R=W+10;
- const V=[[L,mid,R,mid,1,1],[L,top,R,bot,.8,1.12],[L,bot,R,top,1.1,.82],[L,mid-8,R,mid+8,.95,1.05]];
+ /* nur talwärts: oben = weiter weg (kleiner), unten = näher (größer) */
+ const V=[[L,mid-6,R,mid+6,.95,1.04],[L,top,R,bot,.84,1.1],[L,top+H*.12,R,mid+H*.1,.9,1.03]];
  let v;do{v=Math.floor(Math.random()*V.length)}while(v===last&&V.length>1);last=v;const[x0,y0,x1,y1,s0,s1]=V[v];
  const el=document.createElement('div');el.className='skv';el.style.cssText=`width:${DW}px;height:${DH}px;background-image:url(${S.src});background-size:${DW*S.cols}px ${DH*rows}px`;snow.appendChild(el);
- const dur=Math.max(4600,Math.min(6800,W*9.5)),t0=performance.now();
+ const dur=S.n/S.fps*1000,t0=performance.now();/* Querung dauert genau so lange wie die Bildfolge: kein Sprung */
  const step=t=>{const p=(t-t0)/dur;if(p>=1){el.remove();return}
-  const e=p+Math.sin(p*Math.PI*2)*.025;/* leichtes Tempo-Spiel */
-  const x=x0+(x1-x0)*e,y=y0+(y1-y0)*e+Math.sin(p*Math.PI*6)*2.5,sc=s0+(s1-s0)*p;
-  const f=Math.floor((t-t0)/1000*S.fps)%S.n;el.style.backgroundPosition=`${-(f%S.cols)*DW}px ${-Math.floor(f/S.cols)*DH}px`;
-  el.style.transform=`translate3d(${x}px,${y}px,0) scale(${sc})`;el.style.opacity=p<.04?p/.04:p>.96?(1-p)/.04:1;requestAnimationFrame(step)};
+  const x=x0+(x1-x0)*p,y=y0+(y1-y0)*p,sc=s0+(s1-s0)*p;
+  const f=Math.min(S.n-1,Math.floor((t-t0)/1000*S.fps));el.style.backgroundPosition=`${-(f%S.cols)*DW}px ${-Math.floor(f/S.cols)*DH}px`;
+  el.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(3)})`;el.style.opacity=p<.04?p/.04:p>.96?(1-p)/.04:1;requestAnimationFrame(step)};
  requestAnimationFrame(step);if(!solo&&Math.random()<.35)setTimeout(()=>run(1),900+Math.random()*900)};
-setTimeout(()=>run(),1200);setInterval(()=>run(),6400)})();
+setTimeout(()=>run(),1200);setInterval(()=>run(),5600)})();
 </script>
 </body>
 </html>
