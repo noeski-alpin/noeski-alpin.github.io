@@ -1162,26 +1162,27 @@ const tick=t=>{const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(!document.hid
   else c.drawImage(im,f.x-h/2,f.y-h/2,h,h)}}
  requestAnimationFrame(tick)};requestAnimationFrame(tick)})();
 
-(()=>{/* 3D-Skifahrer:in aus Google-Flow-Video (Veo): echte Bewegung als Bildfolge, fährt über den Banner */
+(()=>{/* 4 Rennläufer:innen aus Google-Flow-Videos (Riesentorlauf Herr/Dame, Abfahrt Herr, Slalom Dame) als Bildfolgen; fahren abwechselnd, manchmal zu zweit */
 const snow=document.getElementById('snow');if(!snow||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-const SK={m:{src:'skier-m-anim.webp?v=6',n:151,cols:10,w:234,h:120,fps:24,vel:[0.58,0.61,0.65,0.69,0.71,0.73,0.76,0.79,0.82,0.86,0.9,0.94,0.97,1.01,1.05,1.08,1.09,1.12,1.14,1.16,1.17,1.17,1.18,1.19,1.21,1.22,1.22,1.23,1.24,1.25]},f:{src:'skier-f-anim.webp?v=6',n:190,cols:10,w:234,h:120,fps:24,vel:[1.54,1.45,1.28,1.09,0.86,0.81,0.82,0.81,0.79,0.79,0.77,0.77,0.75,0.75,0.74,0.74,0.72,0.7,0.7,0.72,0.72,0.7,0.7,0.72,0.75,0.77,0.81,0.89,1.01,1.11,1.18,1.25,1.32,1.47,1.55,1.71,1.81,1.89]}};/* ganze Flow-Szenen (6,3 s / 7,9 s), einmal pro Querung in Originaltempo; vel = Fahrtempo laut Video */for(const k in SK){const S=SK[k],c=[0];for(let i=0;i<S.n;i++)c.push(c[i]+S.vel[Math.min(S.vel.length-1,Math.floor(i/5))]);S.cum=c.map(x=>x/c[S.n])}
-for(const k in SK){const im=new Image();im.onload=()=>{(im.decode?im.decode():Promise.resolve()).then(()=>SK[k].ok=1)};im.src=SK[k].src}
-let gi=Math.random()<.5?0:1,last=-1;const pick=()=>{const g=gi++%2?'f':'m';return SK[g].ok?g:(SK[g==='m'?'f':'m'].ok?(g==='m'?'f':'m'):null)};
-const run=(solo)=>{if(document.hidden)return;const g=pick();if(!g)return;const S=SK[g],hd=snow.parentElement,W=hd.clientWidth,H=hd.clientHeight;
- const DH=Math.round(Math.max(58,Math.min(84,H*.78))),DW=Math.round(DH*S.w/S.h),rows=Math.ceil(S.n/S.cols);
- const mid=H/2-DH*.55,top=-DH*.25,bot=H-DH*.7,L=-DW-10,R=W+10;
- /* nur talwärts: oben = weiter weg (kleiner), unten = näher (größer) */
- const V=[[L,mid-6,R,mid+6,.95,1.04],[L,top,R,bot,.84,1.1],[L,top+H*.12,R,mid+H*.1,.9,1.03]];
- let v;do{v=Math.floor(Math.random()*V.length)}while(v===last&&V.length>1);last=v;const[x0,y0,x1,y1,s0,s1]=V[v];
- const el=document.createElement('div');el.className='skv';el.style.cssText=`width:${DW}px;height:${DH}px;background-image:url(${S.src});background-size:${DW*S.cols}px ${DH*rows}px`;snow.appendChild(el);
- const dur=S.n/S.fps*1000,t0=performance.now();/* Querung = ganze Szene, kein Neustart */
- const step=t=>{const e=(t-t0)/1000*S.fps;if(e>=S.n){el.remove();return}
-  const f=Math.floor(e),q=S.cum[f]+(S.cum[f+1]-S.cum[f])*(e-f),p=e/S.n;
-  const x=x0+(x1-x0)*q,y=y0+(y1-y0)*q,sc=s0+(s1-s0)*q;
+/* n = Bilder, w×h = Kachel, fps = Abspieltempo, px = Fahrtempo in px/s (ohne px: Querung = ganze Szene), P = Bahnen [x0,y0,x1,y1,Größe0,Größe1] (Anteile von Breite/Höhe), bob = leichtes Auf und Ab */
+const SK={gsm:{src:'skier-gsm.webp?v=1',n:190,cols:10,w:234,h:120,fps:24,P:[[0,.45,1,.55,.95,1.04],[0,.2,1,.85,.84,1.1],[0,.3,1,.65,.9,1.03]]},gsf:{src:'skier-gsf.webp?v=1',n:190,cols:10,w:234,h:120,fps:24,P:[[0,.45,1,.55,.95,1.04],[0,.2,1,.85,.84,1.1],[0,.3,1,.65,.9,1.03]]},dh:{src:'skier-dh.webp?v=1',n:192,cols:10,w:234,h:120,fps:24,px:170,bob:.025,P:[[0,.15,1,.9,.9,1.06],[0,.9,1,.2,1.06,.9],[0,.85,1,.35,1.14,.8],[0,.5,1,.6,1,1]]},sl:{src:'skier-sl.webp?v=1',n:192,cols:10,w:234,h:120,fps:30,px:105,P:[[0,.45,1,.55,.95,1.04],[0,.2,1,.85,.84,1.1],[0,.3,1,.65,.9,1.03]]}};
+const keys=Object.keys(SK);for(const k of keys){const im=new Image();im.onload=()=>{(im.decode?im.decode():Promise.resolve()).then(()=>SK[k].ok=1)};im.src=SK[k].src}
+let qi=Math.floor(Math.random()*keys.length),busy=new Set();
+const next=()=>{for(let i=0;i<keys.length;i++){const k=keys[(qi+i)%keys.length];if(SK[k].ok&&!busy.has(k)){qi=(qi+i+1)%keys.length;return k}}return null};
+const run=(solo)=>{if(document.hidden)return;const k=next();if(!k)return;const S=SK[k],hd=snow.parentElement,W=hd.clientWidth,H=hd.clientHeight;busy.add(k);
+ const DH=Math.round(Math.max(58,Math.min(84,H*.78))*(S.sz||1)),DW=Math.round(DH*S.w/S.h),rows=Math.ceil(S.n/S.cols);
+ const p=S.P[Math.floor(Math.random()*S.P.length)];
+ const bg=solo?.8:1,Y=f=>2+f*Math.max(0,H-DH*1.08-2);/* Kopf bleibt immer im Banner; Begleiter fährt kleiner im Hintergrund */
+ const x0=-DW*.9+p[0]*W,x1=W+DW*.05+(p[2]-1)*W,y0=Y(solo?Math.min(p[1],.25):p[1]),y1=Y(solo?Math.min(p[3],.35):p[3]),s0=p[4]*bg,s1=p[5]*bg;
+ const el=document.createElement('div');el.className='skv';el.style.cssText=`width:${DW}px;height:${DH}px;background-image:url(${S.src});background-size:${DW*S.cols}px ${DH*rows}px`;solo?snow.insertBefore(el,snow.querySelector('.skv')):snow.appendChild(el);
+ const dist=Math.hypot(x1-x0,y1-y0),dur=S.px?Math.max(3000,dist/S.px*1000):S.n/S.fps*1000,need=Math.ceil(dur/1000*S.fps),f0=need<S.n?Math.floor(Math.random()*(S.n-need)):0,t0=performance.now();/* ohne px: ganze Szene genau einmal */
+ const step=t=>{const q=(t-t0)/dur;if(q>=1){el.remove();busy.delete(k);return}
+  const f=(f0+Math.floor((t-t0)/1000*S.fps))%S.n,e=q;/* gleichmäßige Fahrt */
+  const x=x0+(x1-x0)*e,y=y0+(y1-y0)*e+(S.bob?Math.sin((t-t0)/1000*2*Math.PI*.7)*S.bob*DH:0),sc=s0+(s1-s0)*e;
   el.style.backgroundPosition=`${-(f%S.cols)*DW}px ${-Math.floor(f/S.cols)*DH}px`;
-  el.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(3)})`;el.style.opacity=p<.03?p/.03:p>.97?(1-p)/.03:1;requestAnimationFrame(step)};
- requestAnimationFrame(step);if(!solo&&Math.random()<.35)setTimeout(()=>run(1),1100+Math.random()*900)};
-setTimeout(()=>run(),1200);setInterval(()=>run(),9500)})();
+  el.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(3)})`;el.style.opacity=q<.04?q/.04:q>.96?(1-q)/.04:1;requestAnimationFrame(step)};
+ requestAnimationFrame(step);if(!solo&&Math.random()<.4)setTimeout(()=>run(1),1200+Math.random()*1400)};
+setTimeout(()=>run(),1000);setInterval(()=>run(),8000)})();
 </script>
 </body>
 </html>
