@@ -13,6 +13,13 @@
 .rtimes i{font-style:normal;color:var(--quiet);font-size:11.5px;white-space:nowrap}
 .rp{color:var(--quiet);font-size:.92em}
 .lfg{display:grid;width:max-content;margin-left:auto;grid-template-columns:auto auto;column-gap:8px;line-height:1.5;text-align:left}.lfg i{font-style:normal;color:var(--quiet);font-size:11.5px}.lfg>span{text-align:left;white-space:nowrap}.lfg .lg{border-top:1px solid var(--line);margin-top:3px;padding-top:3px}
+.snow canvas.flakes{z-index:0}
+.skier3d{position:absolute;top:0;left:0;height:58px;pointer-events:none;z-index:0;transform-origin:50% 50%}
+.skier3d .wd{height:100%;animation:carve 1.6s cubic-bezier(.45,0,.55,1) infinite;filter:drop-shadow(0 3px 4px rgba(0,20,60,.35))}
+.skier3d img{height:100%;width:auto;display:block}
+.skier3d.rtl img{transform:scaleX(-1)}
+@keyframes carve{0%,100%{transform:translateY(-4px) rotate(-3deg)}50%{transform:translateY(4px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.skier3d{display:none}}
 </style>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="NÖ Ski"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0a3580"><link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1127,7 +1134,31 @@ window.addEventListener('hashchange',()=>{daySheet=null;evDay=null;evEdit=null})
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});render();connectDb();
 }
 
-(()=>{const el=document.getElementById('snow');if(!el)return;const n=window.innerWidth<600?24:48;let h='';for(let i=0;i<n;i++){const big=Math.random()<.35,s=big?(10+Math.random()*7).toFixed(1)+'px':(2+Math.random()*3.5).toFixed(1)+'px',o=(big?.35+Math.random()*.3:.4+Math.random()*.35).toFixed(2),d=((5+Math.random()*7)/1.1).toFixed(2)+'s',dl=(-Math.random()*12).toFixed(1)+'s',x=(Math.random()*100).toFixed(1)+'%',w=((Math.random()*24)-12).toFixed(0)+'px';h+=big?`<i class="f" style="--x:${x};--s:${s};--o:${o};--d:${d};--dl:${dl};--w:${w}">❄</i>`:`<i style="--x:${x};--s:${s};--o:${o};--d:${d};--dl:${dl};--w:${w}"></i>`}el.innerHTML=h})();
+(()=>{/* Digitale Schneeflocken: drei Tiefenebenen (fern, mittel, nah mit Unschärfe) und feine Eiskristalle */
+const el=document.getElementById('snow');if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const cv=document.createElement('canvas');cv.className='flakes';el.prepend(cv);const c=cv.getContext('2d');let W=0,H=0,F=[],last=0,gust=0;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const SPR={};const glow=(r,a,soft)=>{const k=r+'|'+a+'|'+soft;if(SPR[k])return SPR[k];const s=Math.ceil(r*2+4),o=document.createElement('canvas');o.width=o.height=s*2;const x=o.getContext('2d'),g=x.createRadialGradient(s,s,0,s,s,r+2);
+ g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(soft?.25:.55,`rgba(255,255,255,${a*(soft?.55:.85)})`);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(s,s,r+2,0,7);x.fill();return SPR[k]=o};
+const crystal=(r)=>{const k='c'+r;if(SPR[k])return SPR[k];const s=Math.ceil(r+3),o=document.createElement('canvas');o.width=o.height=s*2;const x=o.getContext('2d');x.translate(s,s);x.strokeStyle='rgba(255,255,255,.95)';x.lineCap='round';x.shadowColor='rgba(200,230,255,.9)';x.shadowBlur=3;
+ for(let i=0;i<6;i++){x.save();x.rotate(i*Math.PI/3);x.lineWidth=Math.max(.7,r/9);x.beginPath();x.moveTo(0,0);x.lineTo(r,0);
+  for(const t of [.38,.62,.82]){const b=r*(1-t)*.55;x.moveTo(r*t,0);x.lineTo(r*t+b*.7,-b);x.moveTo(r*t,0);x.lineTo(r*t+b*.7,b)}x.stroke();x.restore()}
+ x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(0,0,Math.max(.8,r/7),0,7);x.fill();return SPR[k]=o};
+const make=(y0)=>{const t=Math.random();let f;
+ if(t<.5)f={z:0,r:rnd(.5,1.1),a:rnd(.35,.6),v:rnd(10,20),soft:0};
+ else if(t<.84)f={z:1,r:rnd(1.2,2.1),a:rnd(.6,.85),v:rnd(22,36),soft:0};
+ else if(t<.93)f={z:2,r:rnd(3,5.5),a:rnd(.18,.32),v:rnd(45,65),soft:1};
+ else f={z:3,r:rnd(4.5,7.5),a:1,v:rnd(16,28),rot:rnd(0,6.3),vr:rnd(-.6,.6),cr:1};
+ f.x=rnd(-10,W+10);f.y=y0==null?rnd(-10,H):-12;f.ph=rnd(0,6.3);f.sw=rnd(.4,1.2)*(f.z+1)*3;f.img=f.cr?crystal(Math.round(f.r)):glow(Math.round(f.r*2)/2,Math.round(f.a*20)/20,f.soft);return f};
+const fit=()=>{const r=el.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);c.setTransform(d,0,0,d,0,0);
+ const n=Math.round(Math.min(160,Math.max(40,W*H/700)));while(F.length<n)F.push(make());F.length=n};
+fit();addEventListener('resize',fit);
+const tick=t=>{const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(!document.hidden){gust+=(Math.sin(t/4100)*.6+Math.sin(t/1700)*.25-gust)*dt*.8;
+ c.clearRect(0,0,W,H);for(const f of F){f.ph+=dt*(.8+f.z*.25);f.y+=f.v*dt;f.x+=(Math.sin(f.ph)*f.sw+gust*(8+f.z*10))*dt;
+  if(f.y>H+12||f.x<-20||f.x>W+20)Object.assign(f,make(-1));const im=f.img,h=im.width/2;
+  if(f.cr){f.rot+=f.vr*dt;c.save();c.globalAlpha=.85;c.translate(f.x,f.y);c.rotate(f.rot);c.drawImage(im,-h/2,-h/2,h,h);c.restore()}
+  else c.drawImage(im,f.x-h/2,f.y-h/2,h,h)}}
+ requestAnimationFrame(tick)};requestAnimationFrame(tick)})();
 
 (()=>{const snow=document.getElementById('snow');if(!snow||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 const SVG='<svg viewBox="0 0 48 44" aria-hidden="true"><defs><linearGradient id="skJ" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff27a"/><stop offset=".55" stop-color="#ffd400"/><stop offset="1" stop-color="#e0a800"/></linearGradient><linearGradient id="skH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5f97ff"/><stop offset="1" stop-color="#0a3580"/></linearGradient><linearGradient id="skV" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7a1a"/><stop offset="1" stop-color="#e31e24"/></linearGradient></defs><g class="sl" stroke="#fff" stroke-linecap="round" opacity=".5"><line x1="1" y1="20" x2="9" y2="20" stroke-width="1.1"/><line x1="0" y1="26" x2="7" y2="26" stroke-width="1"/><line x1="3" y1="32" x2="10" y2="32" stroke-width="1.1"/></g><g class="sk"><path d="M9 38.5 L39 37.2 Q44.5 36.8 45.6 33.6" fill="none" stroke="#e31e24" stroke-width="2.4" stroke-linecap="round"/><path class="sk2" d="M12 41.5 L40 40.2 Q45.5 39.8 46.6 36.6" fill="none" stroke="#b5121b" stroke-width="2.4" stroke-linecap="round"/><rect x="20.4" y="36" width="6" height="2.6" rx="1" fill="#fff"/><rect x="26.2" y="35.3" width="6" height="2.6" rx="1" fill="#fff"/></g><g class="bd"><g class="pb"><path d="M25 16.5 L19 22.5" stroke="#e0a800" stroke-width="3" stroke-linecap="round"/><line x1="19" y1="22.5" x2="11" y2="37" stroke="#39ff14" stroke-width="1.3" stroke-linecap="round"/><circle cx="19" cy="22.5" r="1.5" fill="#0a1f4d"/></g><path d="M21.5 25 L26.5 31 L23 37" fill="none" stroke="#0a1f4d" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 24.5 L30.5 29.6 L28.4 36.4" fill="none" stroke="#1c3f8f" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 26 Q20.5 18 26 14.6 Q30.5 12.6 32.5 15.6 Q31.5 19.5 28 22 Q25.5 26.5 20 26 Z" fill="url(#skJ)"/><path d="M22 22.5 Q25 17.5 30.6 15.6" fill="none" stroke="#0a3580" stroke-width="1.3" stroke-linecap="round"/><path d="M28.6 11.6 Q29 5.6 34.6 5.8 Q39.2 6.4 39 11.2 Q34 13.6 28.6 11.6 Z" fill="url(#skH)"/><path d="M33.8 9.4 Q37.2 8.6 39.2 10 L38.8 11.8 Q36 12.2 34 11.2 Z" fill="url(#skV)"/><path d="M30.6 7.8 Q32.6 6.4 35 6.6" fill="none" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".7"/><g class="pf"><path d="M29.5 16.5 Q33 19.5 36 21" fill="none" stroke="#e0a800" stroke-width="3.1" stroke-linecap="round"/><line x1="36" y1="21" x2="39" y2="37" stroke="#39ff14" stroke-width="1.3" stroke-linecap="round"/><circle cx="39" cy="37" r="1.2" fill="none" stroke="#39ff14" stroke-width=".7"/><circle cx="36" cy="21" r="1.6" fill="#0a1f4d"/></g></g></svg>';
@@ -1135,8 +1166,8 @@ let last=-1;
 const cv=document.createElement('canvas');snow.prepend(cv);const cx=cv.getContext('2d');const T=[];let loop=0;
 const fit=()=>{const r=snow.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx.setTransform(d,0,0,d,0,0)};fit();addEventListener('resize',fit);
 const tick=()=>{const now=performance.now(),hr=snow.getBoundingClientRect();
- snow.querySelectorAll('.skier').forEach(el=>{const k=el.querySelector('.sk');if(!k)return;const r=k.getBoundingClientRect();if(!r.width)return;
-  const id=el.dataset.tid||(el.dataset.tid=Math.random().toString(36).slice(2));T.push({id,x:(r.left+r.right)/2-hr.left,y:r.bottom-hr.top-1.5,w:Math.max(1.2,r.width/18),t:now})});
+ snow.querySelectorAll('.skier3d').forEach(el=>{const k=el.querySelector('img');if(!k)return;const r=k.getBoundingClientRect();if(!r.width)return;
+  const id=el.dataset.tid||(el.dataset.tid=Math.random().toString(36).slice(2));T.push({id,x:(r.left+r.right)/2-hr.left,y:r.bottom-hr.top-r.height*.06,w:Math.max(1.2,r.width/30),t:now})});
  while(T.length&&now-T[0].t>1000)T.shift();
  cx.clearRect(0,0,cv.width,cv.height);cx.lineCap='round';cx.lineJoin='round';
  const G={};T.forEach(q=>(G[q.id]=G[q.id]||[]).push(q));
@@ -1149,8 +1180,9 @@ const tick=()=>{const now=performance.now(),hr=snow.getBoundingClientRect();
    const X=k=>P[k].x+N[k][0]*off*(P[k].w/a1.w),Y=k=>P[k].y+N[k][1]*off*(P[k].w/a1.w);
    cx.moveTo(X(0),Y(0));for(let k=1;k<P.length-1;k++){cx.quadraticCurveTo(X(k),Y(k),(X(k)+X(k+1))/2,(Y(k)+Y(k+1))/2)}cx.lineTo(X(P.length-1),Y(P.length-1));cx.stroke()}
   cx.restore()}
- if(T.length||snow.querySelector('.skier'))loop=requestAnimationFrame(tick);else{loop=0;cx.clearRect(0,0,cv.width,cv.height)}};
-const run=()=>{if(document.hidden)return;const hd=snow.parentElement,W=hd.clientWidth,H=hd.clientHeight,sh=46;
+ if(T.length||snow.querySelector('.skier3d'))loop=requestAnimationFrame(tick);else{loop=0;cx.clearRect(0,0,cv.width,cv.height)}};
+let gi=Math.random()<.5?0:1;const pick=()=>(gi++%2?'f':'m');
+const run=(solo)=>{if(document.hidden)return;const hd=snow.parentElement,W=hd.clientWidth,H=hd.clientHeight,sh=58;
  const mid=H/2-sh/2,top=-sh*0.3,bot=H-sh*0.6,L=-80,R=W+24;
  const V=[
   {k:[[L,mid,1],[R,mid,1]]},
@@ -1162,12 +1194,12 @@ const run=()=>{if(document.hidden)return;const hd=snow.parentElement,W=hd.client
   {r:1,o:1,k:[[W*.66,top,.25],[W*.55,mid-6,.7],[W*.3,bot,2]]},
   {o:1,k:[[W*.3,top,.25],[W*.45,mid-6,.7],[W*.72,bot,2]]}];
  let v;do{v=Math.floor(Math.random()*V.length)}while(v===last);last=v;const P=V[v],n=P.k.length;
- const el=document.createElement('div');el.className='skier'+(P.r?' rtl':'');el.innerHTML='<div class="wd">'+SVG+'<span class="spray"></span></div>';snow.appendChild(el);
+ const g=pick();const el=document.createElement('div');el.className='skier3d '+g+(P.r?' rtl':'');el.innerHTML='<div class="wd"><img src="skier-'+g+'.webp" alt="" decoding="async"></div>';snow.appendChild(el);
  const off=n===5?[0,.42,.5,.58,1]:n===3?[0,.45,1]:[0,1];
  const kf=P.k.map((q,i)=>({offset:off[i],transform:`translate(${q[0]}px,${q[1]}px) scale(${q[2]})`,opacity:P.o?(i===0?0:i===n-1?0:1):1}));
  if(P.o){kf[0].offset=0;kf.splice(1,0,{offset:.15,opacity:1});kf.splice(kf.length-1,0,{offset:.85,opacity:1})}
- const a=el.animate(kf,{duration:Math.round(Math.max(4000,Math.min(4800,W*11))*1.1),easing:P.o?'cubic-bezier(.4,0,.7,1)':'cubic-bezier(.3,.1,.7,.9)',fill:'forwards'});a.onfinish=()=>el.remove();fit();if(!loop)loop=requestAnimationFrame(tick)};
-setTimeout(run,800);setInterval(run,5000)})();
+ const a=el.animate(kf,{duration:Math.round(Math.max(4000,Math.min(4800,W*11))*1.1),easing:P.o?'cubic-bezier(.4,0,.7,1)':'cubic-bezier(.3,.1,.7,.9)',fill:'forwards'});a.onfinish=()=>el.remove();fit();if(!loop)loop=requestAnimationFrame(tick);if(!solo&&Math.random()<.35)setTimeout(()=>run(1),650+Math.random()*700)};
+setTimeout(()=>run(),800);setInterval(()=>run(),5200)})();
 </script>
 </body>
 </html>
