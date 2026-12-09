@@ -1164,7 +1164,7 @@ const tick=t=>{const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(!document.hid
 
 (()=>{/* 3D-Skifahrer:in aus Google-Flow-Video (Veo): echte Bewegung als Bildfolge, fährt über den Banner */
 const snow=document.getElementById('snow');if(!snow||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-const SK={m:{src:'skier-m-anim.webp?v=3',n:44,cols:10,w:186,h:120,fps:24},f:{src:'skier-f-anim.webp?v=3',n:44,cols:10,w:186,h:120,fps:24}};/* nahtlose Schleifen aus den Videos */
+const SK={m:{src:'skier-m-anim.webp?v=4',n:44,cols:10,w:186,h:120,fps:24},f:{src:'skier-f-anim.webp?v=3',n:44,cols:10,w:186,h:120,fps:24}};/* nahtlose Schleifen aus den Videos */
 for(const k in SK){const im=new Image();im.onload=()=>{(im.decode?im.decode():Promise.resolve()).then(()=>SK[k].ok=1)};im.src=SK[k].src}
 let gi=Math.random()<.5?0:1,last=-1;const pick=()=>{const g=gi++%2?'f':'m';return SK[g].ok?g:(SK[g==='m'?'f':'m'].ok?(g==='m'?'f':'m'):null)};
 const run=(solo)=>{if(document.hidden)return;const g=pick();if(!g)return;const S=SK[g],hd=snow.parentElement,W=hd.clientWidth,H=hd.clientHeight;
