@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chaoten Cash</title>
+<meta name="theme-color" content="#F7F5F0">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Chaoten Cash">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#F7F5F0;--card:#fff;--ink:#25272B;--ink2:#4B4E54;--muted:#8B877F;--line:#E7E2D8;--line2:#F0ECE4;--gold:#A8864E;--gold-l:#D6BF92;--gold-bg:#FAF6EC;--red:#B4433A;--red-bg:#FBEFED;--green:#2D7A4F;--green-bg:#EDF6F0;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink)}
+.wrap{max-width:480px;margin:0 auto;padding:0 18px calc(100px + env(safe-area-inset-bottom));min-height:100vh;background:var(--bg)}
+@media(min-width:520px){body{background:#ECE8E0}.wrap{box-shadow:0 0 0 1px var(--line)}}
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(16px + env(safe-area-inset-top)) 0 14px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.logo{font-family:"Cormorant Garamond",serif;font-size:25px;font-weight:600;letter-spacing:.01em;line-height:1}
+.logo b{color:var(--gold);font-weight:600}
+.avatar{width:36px;height:36px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-size:12.5px;font-weight:600;letter-spacing:.03em}
+h1{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:31px;line-height:1.1;letter-spacing:.005em}
+h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:21px;margin:28px 0 12px;display:flex;align-items:center;gap:12px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+h2 small{font-family:Inter,sans-serif;font-size:12px;color:var(--muted);font-weight:500;order:2}
+.eyebrow{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.muted{color:var(--muted)}
+.hint{font-size:13px;color:var(--muted);margin-top:14px;line-height:1.5}
+.note{font-size:13px;background:var(--gold-bg);border:1px solid #EFE4CC;border-radius:12px;padding:11px 13px;color:var(--ink2);margin-bottom:16px;line-height:1.45}
+.note.red{background:var(--red-bg);border-color:#F1D5D1;color:var(--red)}
+.note.green{background:var(--green-bg);border-color:#D2E8DA;color:var(--green)}
+.cta{display:flex;align-items:center;gap:16px;width:100%;padding:22px 20px;background:var(--ink);color:#fff;border-radius:var(--r);position:relative;text-align:left;cursor:pointer}
+.cta::before{content:"";position:absolute;inset:5px;border:1px solid rgba(214,191,146,.5);border-radius:12px;pointer-events:none}
+.cta .ic{width:52px;height:52px;border-radius:50%;border:1px solid var(--gold-l);display:grid;place-items:center;color:var(--gold-l);flex:none}
+.cta .t{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;line-height:1.1}
+.cta .s{font-size:12.5px;color:#BDB8AE;margin-top:3px}
+.cta input,.filebtn input{display:none}
+.sublinks{display:flex;justify-content:center;gap:22px;margin-top:12px;font-size:13px;color:var(--ink2)}
+.sublinks label,.sublinks a{cursor:pointer;border-bottom:1px solid var(--gold-l);padding-bottom:1px}
+.bal{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.bal div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px 12px;position:relative;overflow:hidden}
+.bal div::before{content:"";position:absolute;left:14px;right:14px;top:0;height:2px;background:var(--line)}
+.bal .red::before{background:var(--red)}.bal .green::before{background:var(--green)}
+.bal span{font-size:12px;color:var(--muted)}
+.bal strong{display:block;font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.bal .red strong{color:var(--red)}.bal .green strong{color:var(--green)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 15px 14px 17px;display:block;width:100%;text-align:left;margin-bottom:9px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2.5px;border-radius:0 2px 2px 0;background:var(--line)}
+.card.red::before{background:var(--red)}.card.green::before{background:var(--green)}.card.grey::before{background:#CFCAC0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ttl{font-weight:600;font-size:15px;line-height:1.3}
+.sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.r{text-align:right;flex:none}
+.amt{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.card .amt.red{color:var(--red)}.card .amt.green{color:var(--green)}
+.foot{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:10px;padding-top:9px;border-top:1px solid var(--line2)}
+.foot b{color:var(--ink);font-weight:600}
+.pill{display:inline-block;font-size:10.5px;padding:3px 9px;border-radius:20px;font-weight:600;letter-spacing:.03em;white-space:nowrap;margin-top:4px}
+.pill.red{background:var(--red-bg);color:var(--red)}.pill.green{background:var(--green-bg);color:var(--green)}.pill.grey{background:#F0EDE7;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);font-size:13.5px;padding:22px 10px;border:1px dashed var(--line);border-radius:14px}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--ink2);padding:calc(16px + env(safe-area-inset-top)) 0 10px}
+.dhead{padding:6px 0 18px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.dhead .meta{display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px}
+.dhead .total{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+.linkbtn{font-size:13px;color:var(--ink2);border-bottom:1px solid var(--gold-l);padding-bottom:1px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.prog{height:3px;background:var(--line2);border-radius:2px;overflow:hidden;margin:8px 0 4px}
+.prog i{display:block;height:100%;background:var(--gold)}
+.prog.done i{background:var(--green)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:5px 10px;border:1px solid var(--line);border-radius:20px;background:#fff;cursor:pointer;user-select:none}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:var(--red)}
+.chip.ok .dot{background:var(--green)}
+.chip.sel{border-color:var(--gold);background:var(--gold-bg)}
+.chip.lock{opacity:.7;cursor:default}
+.mine{background:var(--card);border:1px solid var(--gold-l);border-radius:14px;padding:15px;margin:16px 0 6px;position:relative}
+.mine .big{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;margin:2px 0 10px}
+.items{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line2);width:100%;text-align:left;position:relative;cursor:pointer;user-select:none}
+.item:last-child{border-bottom:0}
+.item.ro{cursor:default}
+.item.open::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2.5px;background:var(--red);border-radius:0 2px 2px 0}
+.item.me{background:#FBF8F0}
+.chk{width:25px;height:25px;border-radius:8px;border:1.5px solid #D2CCC0;flex:none;display:grid;place-items:center;font-size:12px;font-weight:600;color:#fff;background:#fff}
+.chk.on{background:var(--gold);border-color:var(--gold)}
+.chk.tick::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:translate(0,-1px) rotate(45deg)}
+.chk.auto{border-style:dashed;color:var(--gold);background:none;font-size:12px}
+.iname{flex:1;min-width:0;font-size:14.5px;line-height:1.3}
+.iname .q{color:var(--muted);font-variant-numeric:tabular-nums}
+.who{font-size:12px;color:var(--muted);margin-top:3px}
+.who.red{color:var(--red)}
+.iamt{text-align:right;font-variant-numeric:tabular-nums;font-size:14.5px;white-space:nowrap}
+.iamt small{display:block;font-size:11.5px;color:var(--muted)}
+.assign{font-size:11.5px;color:var(--gold);border:1px solid var(--gold-l);border-radius:14px;padding:3px 8px;margin-left:2px;flex:none}
+.settle{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.srow{padding:12px 14px;border-bottom:1px solid var(--line2)}
+.srow:last-child{border-bottom:0}
+.srow .acts{display:flex;gap:6px;margin-top:9px}
+.st{font-size:12px;font-weight:600}
+.st.red{color:var(--red)}.st.green{color:var(--green)}.st.grey{color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:14.5px;width:100%;text-align:center}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn.green{background:var(--green);border-color:var(--green);color:#fff}
+.btn.redl{color:var(--red);border-color:#EBCFCB}
+.btn.sm{padding:8px 12px;font-size:13px;width:auto;border-radius:10px;display:inline-flex}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btns{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin-top:8px}
+.stack>*+*{margin-top:8px}
+.field{display:block;margin-bottom:14px}
+.field>span{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;letter-spacing:.01em}
+.inp{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:16px;-webkit-appearance:none;appearance:none}
+.inp:focus{outline:none;border-color:var(--gold)}
+select.inp{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23A8864E' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 14px center}
+.inp.bad{border-color:var(--red)}
+.ibanbox{display:flex;align-items:center;gap:10px;background:var(--gold-bg);border:1px solid #EFE4CC;border-radius:12px;padding:11px 12px;margin-top:4px}
+.ibanbox code{flex:1;font:500 14px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.02em;word-break:break-all}
+.copy{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--gold);border:1px solid var(--gold-l);background:#fff;border-radius:10px;padding:7px 10px;flex:none}
+.ed{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
+.ed .l2{display:grid;grid-template-columns:64px 1fr auto auto;gap:6px;margin-top:6px;align-items:center}
+.ed .inp{padding:10px 11px;font-size:15px;border-radius:10px}
+.ed .tog{font-size:11.5px;border:1px solid var(--line);border-radius:10px;padding:9px 8px;color:var(--muted);white-space:nowrap}
+.ed .tog.on{border-color:var(--gold);color:var(--gold);background:var(--gold-bg)}
+.ed .del{width:36px;height:38px;border-radius:10px;border:1px solid var(--line);color:var(--muted);display:grid;place-items:center}
+.sumchk{display:flex;justify-content:space-between;font-size:13.5px;padding:12px 2px;border-top:1px solid var(--line);margin-top:6px}
+.preview{width:100%;max-height:260px;object-fit:contain;border-radius:12px;border:1px solid var(--line);background:#fff}
+.spin{width:30px;height:30px;border:2px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:sp 0.9s linear infinite;margin:18px auto 10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.center{text-align:center}
+.mlist{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line2);width:100%;text-align:left}
+.mrow:last-child{border-bottom:0}
+.mrow .avatar{width:34px;height:34px;flex:none}
+.mrow .mi{flex:1;min-width:0}
+.mrow .ib{font:12px ui-monospace,Menlo,monospace;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-l);border-radius:10px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.badge.red{color:var(--red);border-color:#EBCFCB}
+nav.bot{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:20}
+nav.bot .in{max-width:480px;margin:0 auto;display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.bot a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted);padding:6px 0 2px;position:relative;letter-spacing:.02em}
+nav.bot a.on{color:var(--ink)}
+nav.bot a.on::before{content:"";position:absolute;top:-7px;width:24px;height:1.5px;background:var(--gold)}
+nav.bot .bd{position:absolute;top:1px;left:50%;margin-left:7px;background:var(--red);color:#fff;font-size:9.5px;font-weight:600;min-width:16px;height:16px;border-radius:8px;display:grid;place-items:center;padding:0 4px}
+.demo{background:var(--ink);color:#E8E3D8;font-size:12px;padding:calc(7px + env(safe-area-inset-top)) 14px 7px;display:flex;align-items:center;justify-content:center;gap:8px}
+.demo select{background:#3A3D42;color:#fff;border:1px solid #55585e;border-radius:8px;padding:3px 6px;font-size:12px}
+.demo + .wrap .top,.demo + .wrap .back{padding-top:14px}
+#sheet{position:fixed;inset:0;background:rgba(28,29,32,.42);display:none;align-items:flex-end;justify-content:center;z-index:50}
+#sheet.on{display:flex}
+#sheet .in{background:#fff;width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:10px 20px calc(22px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;animation:up .22s ease}
+#sheet .grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 16px}
+#sheet h3{font-family:"Cormorant Garamond",serif;font-size:23px;font-weight:600;margin-bottom:4px}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.stepper{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line2)}
+.stepper:last-child{border-bottom:0}
+.stepper .ctl{display:flex;align-items:center;gap:12px}
+.stepper button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);font-size:20px;line-height:1;color:var(--ink2)}
+.stepper b{min-width:22px;text-align:center;font-size:17px;font-variant-numeric:tabular-nums}
+.toggle{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line2);cursor:pointer}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:88vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.login{padding:calc(60px + env(safe-area-inset-top)) 4px 30px}
+.brand{text-align:center;margin-bottom:34px}
+.mono{width:74px;height:74px;margin:0 auto 16px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;font-family:"Cormorant Garamond",serif;font-size:30px;font-weight:600;color:var(--gold);position:relative}
+.mono::after{content:"";position:absolute;inset:4px;border:1px solid var(--gold-l);border-radius:50%}
+.brand .logo{font-size:36px}
+.brand .eyebrow{margin-top:8px}
+.code{font:600 34px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;text-align:center;padding:18px;border:1px dashed var(--gold);border-radius:14px;color:var(--ink);margin:12px 0}
+.img-full{width:100%;border-radius:12px;border:1px solid var(--line)}
+.steps{counter-reset:s;list-style:none;font-size:13.5px;color:var(--ink2)}
+.steps li{counter-increment:s;padding-left:28px;position:relative;margin-bottom:7px;line-height:1.45}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:19px;height:19px;border-radius:50%;border:1px solid var(--gold-l);color:var(--gold);font-size:11px;display:grid;place-items:center;font-weight:600}
+</style>
+</head>
+<body>
+<div id="demobar"></div>
+<div id="app" class="wrap"><div class="center" style="padding-top:40vh"><div class="spin"></div></div></div>
+<nav class="bot" id="nav" hidden></nav>
+<div id="sheet"><div class="in" id="sheetin"></div></div>
+<div id="toast"></div>
+<script>
+/* ===== Konfiguration: nach dem Supabase-Setup hier die beiden Werte eintragen ===== */
+const CONFIG={supabaseUrl:"",supabaseKey:""};
+/* ================================================================================ */
+const DEMO=!CONFIG.supabaseUrl||/[?&]demo\b/.test(location.search);
+const APP_URL=location.origin+location.pathname+(DEMO&&CONFIG.supabaseUrl?"?demo":"");
+let S={me:null,profiles:[],bills:[],members:[],items:[],claims:[],payments:[]};
+let API=null,READY=false,LOGIN_NAMES=[],draft=null,FATAL="";
+
+/* ---------- Hilfsfunktionen ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cents=v=>Math.round(Number(v||0)*100);
+const eur=c=>(c/100).toLocaleString("de-AT",{style:"currency",currency:"EUR"});
+const num=s=>{if(typeof s==="number")return s;s=String(s??"").replace(/[\s€]/g,"");if(/,/.test(s))s=s.replace(/\./g,"").replace(",",".");const v=parseFloat(s);return isNaN(v)?null:v};
+const dec=v=>v==null||v===""?"":Number(v).toFixed(2).replace(".",",");
+const fq=v=>{const n=Number(v);return Number.isInteger(n)?String(n):String(n).replace(".",",")};
+const fmtDate=d=>{if(!d)return"";const x=new Date(String(d).length===10?d+"T12:00:00":d);return x.toLocaleDateString("de-AT",{day:"numeric",month:"short",year:"numeric"})};
+const todayISO=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const ibanClean=s=>String(s||"").replace(/\s/g,"").toUpperCase();
+const ibanFmt=s=>ibanClean(s).replace(/(.{4})/g,"$1 ").trim();
+function ibanMod(s){let m=0;for(const ch of s){const v=/[A-Z]/.test(ch)?String(ch.charCodeAt(0)-55):ch;for(const d of v)m=(m*10+ +d)%97}return m}
+function ibanValid(s){s=ibanClean(s);return /^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(s)&&ibanMod(s.slice(4)+s.slice(0,4))===1}
+function makeIban(cc,bban){return cc+String(98-ibanMod(bban+cc+"00")).padStart(2,"0")+bban}
+const uid=()=>crypto.randomUUID?crypto.randomUUID():"i"+Date.now().toString(36)+Math.random().toString(36).slice(2);
+const P=id=>S.profiles.find(p=>p.id===id);
+const full=id=>{const p=P(id);return p?`${p.first_name} ${p.last_name}`.trim():"Unbekannt"};
+const first=id=>{const p=P(id);return p?(p.first_name||p.last_name):"?"};
+const ini=id=>{const p=P(id);return p?((p.first_name||"")[0]||"")+((p.last_name||"")[0]||""):"?"};
+const activeMembers=()=>S.profiles.filter(p=>p.active).sort((a,b)=>(a.last_name+" "+a.first_name).localeCompare(b.last_name+" "+b.first_name,"de"));
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
+async function copy(text,label){try{await navigator.clipboard.writeText(text)}catch(e){const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}toast((label||"Text")+" kopiert")}
+function wa(text){window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank")}
+async function run(fn){try{return await fn()}catch(e){console.error(e);toast(e.message||"Das hat nicht geklappt.");}}
+
+const IC={
+cam:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.3l1.5-2h7.4l1.5 2h2.3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg>',
+home:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg>',
+list:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+arch:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3.5" y="4" width="17" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg>',
+users:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.2c2.2.2 3.6 1.7 4 4"/></svg>',
+back:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5l-7 7 7 7"/></svg>',
+copy:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+wa:'<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.4-.3z"/></svg>',
+img:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="M20.5 16l-5-5-8 8.5"/></svg>'
+};
+
+/* ---------- Rechen-Logik (identisch in Demo und Datenbank) ---------- */
+const isUnit=it=>{const q=Number(it.qty);return q>1&&Number.isInteger(q)};
+function alloc(C,ws,W,complete){const s=C<0?-1:1,A=Math.abs(C);W=W||1;const raw=ws.map(w=>A*w/W);let out;
+  if(complete){out=raw.map(Math.floor);let rem=A-out.reduce((a,b)=>a+b,0);const ord=raw.map((r,i)=>[r-Math.floor(r),i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);for(let k=0;rem>0&&ord.length;k=(k+1)%ord.length){out[ord[k][1]]++;rem--}}
+  else out=raw.map(Math.round);
+  return out.map(v=>v*s)}
+const claimsOf=(st,iid)=>st.claims.filter(c=>c.item_id===iid).sort((a,b)=>a.user_id<b.user_id?-1:a.user_id>b.user_id?1:0);
+const unitsTaken=(st,it)=>st.claims.filter(c=>c.item_id===it.id).reduce((s,c)=>s+Number(c.units||1),0);
+const assigned=(st,it)=>it.kind==="anteilig"?true:isUnit(it)?unitsTaken(st,it)>=Number(it.qty):st.claims.some(c=>c.item_id===it.id);
+function shares(st,bid){const its=st.items.filter(i=>i.bill_id===bid),res={},add=(u,c)=>{res[u]=(res[u]||0)+c};
+  for(const it of its){if(it.kind==="anteilig")continue;const cl=claimsOf(st,it.id);if(!cl.length)continue;const C=cents(it.amount);
+    if(isUnit(it)){const Q=Number(it.qty),ws=cl.map(c=>Number(c.units||1)),t=ws.reduce((a,b)=>a+b,0);alloc(C,ws,Q,t>=Q).forEach((v,i)=>add(cl[i].user_id,v))}
+    else alloc(C,cl.map(()=>1),cl.length,true).forEach((v,i)=>add(cl[i].user_id,v))}
+  const us=Object.keys(res).sort(),ws=us.map(u=>Math.max(0,res[u])),W=ws.reduce((a,b)=>a+b,0);
+  if(W>0)for(const t of its.filter(i=>i.kind==="anteilig"))alloc(cents(t.amount),ws,W,true).forEach((v,i)=>add(us[i],v));
+  return res}
+function advance(st,bid){const b=st.bills.find(x=>x.id===bid);if(!b)return;const its=st.items.filter(i=>i.bill_id===bid);
+  if(b.status==="auswahl"&&its.length&&its.every(i=>assigned(st,i))&&st.members.filter(m=>m.bill_id===bid).every(m=>m.done))b.status="zahlung";
+  if(b.status==="zahlung"){const deb=[...new Set(st.claims.filter(c=>c.bill_id===bid&&c.user_id!==b.created_by).map(c=>c.user_id))];
+    if(deb.every(u=>st.payments.some(p=>p.bill_id===bid&&p.debtor===u&&p.status==="bestaetigt"))){b.status="bezahlt";b.paid_at=new Date().toISOString()}}}
+function info(b){const me=S.me.id,its=S.items.filter(i=>i.bill_id===b.id).sort((x,y)=>x.pos-y.pos),sh=shares(S,b.id);
+  const mem=S.members.filter(m=>m.bill_id===b.id),pays=S.payments.filter(p=>p.bill_id===b.id);
+  const debts=Object.entries(sh).filter(([u,c])=>u!==b.created_by&&c>0).map(([u,c])=>({user:u,cents:c,pay:pays.find(p=>p.debtor===u)})).sort((x,y)=>first(x.user).localeCompare(first(y.user),"de"));
+  const sum=its.reduce((s,i)=>s+cents(i.amount),0);const mm=mem.find(m=>m.user_id===me);
+  return{its,sh,mem,debts,sum,open:its.filter(i=>!assigned(S,i)),isMember:!!mm,myDone:!!mm?.done,notDone:mem.filter(m=>!m.done).map(m=>m.user_id),
+    mine:sh[me]||0,isCreator:b.created_by===me,canManage:b.created_by===me||!!S.me.is_admin}}
+function pill(b){return b.status==="bezahlt"?'<span class="pill green">Bezahlt</span>':b.status==="zahlung"?'<span class="pill red">Zahlung offen</span>':'<span class="pill red">Auswahl offen</span>'}
+
+/* ---------- Demo (alles nur auf diesem Gerät) ---------- */
+const SAMPLE={merchant:"Hotel Brunner, Reiteralm",date:"2026-04-10",total:85.00,items:[
+ {name:"Schladminger 0,3",qty:8,amount:38.40},{name:"Soda 0,5",qty:1,amount:2.50},{name:"Zitrone",qty:2,amount:1.00},
+ {name:"Weiß gespritzt 1/4",qty:2,amount:8.40},{name:"Peperonata",qty:2,amount:30.20},{name:"Trinkgeld",qty:1,amount:4.50,kind:"anteilig"}]};
+function demoSeed(){
+  const ppl=[["u1","Thomas","L.",1,"19043002345732"],["u2","Michaela","D.",0,"20111822260701"],["u3","Gerlinde","M.",0,"32000000123458"],["u4","Wolfgang","M.",0,"12000516587010"],["u5","Nicole","T.",0,"34000000025474"],["u6","Christoph","B.",0,"60000000079100"],["u7","Ilse","M.",0,"20404000004020"],["u8","Jürgen","P.",0,""],["u9","Lisi","S.",0,""]];
+  const D={profiles:ppl.map(([id,f,l,a,b])=>({id,first_name:f,last_name:l,is_admin:!!a,active:true,must_setup:!b,iban:b?makeIban("AT",b):null})),bills:[],members:[],items:[],claims:[],payments:[]};
+  const day=n=>new Date(Date.now()-n*864e5).toISOString();
+  function bill(id,by,merchant,dAgo,status,members,items){D.bills.push({id,created_by:by,merchant,bill_date:day(dAgo).slice(0,10),total:null,status,has_image:false,created_at:day(dAgo),paid_at:status==="bezahlt"?day(dAgo-3):null});
+    members.forEach(([u,done])=>D.members.push({bill_id:id,user_id:u,done}));
+    items.forEach(([name,qty,amount,cl,kind],k)=>{const iid=id+"i"+k;D.items.push({id:iid,bill_id:id,pos:k+1,name,qty,amount,kind:kind||"normal"});
+      (cl||[]).forEach(c=>{const [u,n]=Array.isArray(c)?c:[c,1];D.claims.push({item_id:iid,bill_id:id,user_id:u,units:n})})})}
+  bill("b1","u4","Pizzeria Riva",2,"auswahl",[["u1",false],["u2",false],["u3",true],["u4",true],["u5",true]],[
+    ["Pizza Diavola",1,12.90,["u4"]],["Pizza Margherita",1,10.50,["u3"]],["Spaghetti Carbonara",1,13.90,[]],["Insalata mista",1,8.90,["u2"]],
+    ["Tiramisu",1,6.90,["u3","u5"]],["Spritzer weiß",6,21.00,[["u4",2],["u3",1],["u5",2]]],["Mineral 0,5",2,8.40,[]],["Trinkgeld",1,6.00,[],"anteilig"]]);
+  bill("b2","u1","Heuriger Wieninger",10,"zahlung",[["u1",true],["u6",true],["u7",true],["u5",true]],[
+    ["Brettljause groß",1,24.80,["u1","u6","u7","u5"]],["Schweinsbraten",1,16.90,["u6"]],["Gebackene Champignons",1,13.50,["u7"]],
+    ["Grüner Veltliner 1/4",6,21.00,[["u1",2],["u6",2],["u5",2]]],["Almdudler",2,7.60,[["u7",2]]],["Apfelstrudel",1,5.90,["u5"]],["Kaiserschmarrn",1,11.40,["u1"]]]);
+  bill("b3","u6","Hochwurzenhütte",30,"bezahlt",[["u1",true],["u2",true],["u6",true]],[
+    ["Kaiserschmarrn",1,13.90,["u1"]],["Germknödel",1,9.80,["u2"]],["Frittatensuppe",1,5.90,["u6"]],["Jagatee",3,19.50,[["u1",1],["u2",1],["u6",1]]],["Trinkgeld",1,4.00,[],"anteilig"]]);
+  const sh2=shares(D,"b2"),sh3=shares(D,"b3"),pay=(b,d,cr,c,m,s)=>D.payments.push({id:uid(),bill_id:b,debtor:d,creditor:cr,amount:c/100,method:m,status:s});
+  pay("b2","u6","u1",sh2.u6,"bank","bestaetigt");pay("b2","u5","u1",sh2.u5,"bar","gemeldet");
+  pay("b3","u1","u6",sh3.u1,"bank","bestaetigt");pay("b3","u2","u6",sh3.u2,"bar","bestaetigt");
+  return D}
+function DemoAPI(){
+  const K="chaotencash_demo_v1";let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}if(!D)D=demoSeed();
+  let meId=localStorage.getItem(K+"_me")||"";
+  const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
+  const pub=()=>{save();S={...D,me:D.profiles.find(p=>p.id===meId&&p.active)||null};onData()};
+  const me=()=>{if(!S.me)throw new Error("Bitte anmelden.");return S.me.id};
+  const bill=id=>D.bills.find(b=>b.id===id);
+  const admin=()=>{if(!S.me?.is_admin)throw new Error("Nur für den Administrator.")};
+  const code=()=>String(Math.floor(1000+Math.random()*9000));
+  return{demo:true,
+    async init(){pub()},
+    async loginNames(){return D.profiles.filter(p=>p.active).sort((a,b)=>a.first_name.localeCompare(b.first_name,"de")).map(p=>({id:p.id,label:`${p.first_name} ${p.last_name}`}))},
+    async login(id){meId=id;localStorage.setItem(K+"_me",id);pub()},
+    async logout(){meId="";localStorage.removeItem(K+"_me");pub()},
+    async setup(pin,iban){const p=D.profiles.find(x=>x.id===me());p.must_setup=false;if(iban)p.iban=ibanClean(iban);pub()},
+    async setIban(iban){D.profiles.find(x=>x.id===me()).iban=ibanClean(iban)||null;pub()},
+    async changePin(){toast("In der Demo gibt es keine PIN.")},
+    async scan(){await new Promise(r=>setTimeout(r,1700));return JSON.parse(JSON.stringify(SAMPLE))},
+    async createBill(d){const id=uid(),m=me();D.bills.push({id,created_by:m,merchant:d.merchant,bill_date:d.date||null,total:d.total,status:"auswahl",has_image:!!d.image,created_at:new Date().toISOString(),paid_at:null});
+      d.items.forEach((it,k)=>D.items.push({id:uid(),bill_id:id,pos:k+1,name:it.name,qty:it.qty,amount:it.amount,kind:it.kind||"normal"}));
+      [...new Set([m,...d.members])].forEach(u=>D.members.push({bill_id:id,user_id:u,done:false}));
+      if(d.image)try{localStorage.setItem(K+"_img_"+id,d.image)}catch(e){D.bills.at(-1).has_image=false}
+      pub();return id},
+    async setClaim(iid,units,user){const m=me(),u=user||m,it=D.items.find(i=>i.id===iid),b=bill(it.bill_id);
+      if(b.status!=="auswahl")throw new Error("Die Auswahl ist bereits abgeschlossen.");
+      if(u!==m&&!(b.created_by===m||S.me.is_admin))throw new Error("Nur wer die Rechnung erstellt hat, kann zuweisen.");
+      if(!D.members.some(x=>x.bill_id===b.id&&x.user_id===u))throw new Error("Diese Person ist bei der Rechnung nicht dabei.");
+      D.claims=D.claims.filter(c=>!(c.item_id===iid&&c.user_id===u));
+      if(units>0){if(isUnit(it)){const other=D.claims.filter(c=>c.item_id===iid).reduce((s,c)=>s+Number(c.units),0);if(other+units>Number(it.qty))throw new Error(`Es sind nur noch ${fq(Number(it.qty)-other)} Stück frei.`)}else units=1;
+        D.claims.push({item_id:iid,bill_id:b.id,user_id:u,units})}
+      advance(D,b.id);pub()},
+    async setDone(bid,done){const x=D.members.find(m=>m.bill_id===bid&&m.user_id===me());if(!x)throw new Error("Du bist nicht dabei.");x.done=done;advance(D,bid);pub()},
+    async closeSelection(bid){const b=bill(bid);if(D.items.filter(i=>i.bill_id===bid).some(i=>!assigned(D,i)))throw new Error("Es sind noch Positionen offen.");b.status="zahlung";advance(D,bid);pub()},
+    async reportPayment(bid,method,c){const b=bill(bid),m=me();D.payments=D.payments.filter(p=>!(p.bill_id===bid&&p.debtor===m));D.payments.push({id:uid(),bill_id:bid,debtor:m,creditor:b.created_by,amount:c/100,method,status:"gemeldet"});pub()},
+    async confirm(bid,debtor,ok,method,c){const b=bill(bid);let p=D.payments.find(p=>p.bill_id===bid&&p.debtor===debtor);
+      if(!ok)D.payments=D.payments.filter(x=>x!==p);else{if(!p){p={id:uid(),bill_id:bid,debtor,creditor:b.created_by,amount:c/100,method:method||"bar"};D.payments.push(p)}p.status="bestaetigt"}
+      advance(D,bid);pub()},
+    async deleteBill(bid){D.bills=D.bills.filter(b=>b.id!==bid);D.items=D.items.filter(i=>i.bill_id!==bid);D.members=D.members.filter(i=>i.bill_id!==bid);D.claims=D.claims.filter(i=>i.bill_id!==bid);D.payments=D.payments.filter(i=>i.bill_id!==bid);localStorage.removeItem(K+"_img_"+bid);pub()},
+    async image(bid){return localStorage.getItem(K+"_img_"+bid)},
+    async addMember(f,l){admin();const id=uid();D.profiles.push({id,first_name:f,last_name:l,is_admin:false,active:true,must_setup:true,iban:null});pub();return{id,code:code()}},
+    async renameMember(id,f,l){admin();Object.assign(D.profiles.find(p=>p.id===id),{first_name:f,last_name:l});pub()},
+    async resetCode(id){admin();D.profiles.find(p=>p.id===id).must_setup=true;pub();return code()},
+    async removeMember(id){admin();if(id===me())throw new Error("Du kannst dich nicht selbst entfernen.");D.profiles.find(p=>p.id===id).active=false;pub()},
+    async setAdmin(id,v){admin();if(!v&&D.profiles.filter(p=>p.active&&p.is_admin).length<2)throw new Error("Es muss mindestens einen Administrator geben.");D.profiles.find(p=>p.id===id).is_admin=v;pub()},
+    reset(){localStorage.removeItem(K);Object.keys(localStorage).filter(k=>k.startsWith(K+"_img_")).forEach(k=>localStorage.removeItem(k));D=demoSeed();pub()}
+  }}
+
+/* ---------- Echtbetrieb mit Supabase ---------- */
+function LiveAPI(){
+  let sb,timer;
+  async function rpc(fn,args){const{data,error}=await sb.rpc(fn,args||{});if(error)throw new Error(error.message);if(data&&data.error)throw new Error(data.error);return data}
+  async function load(){const me=await rpc("cc_whoami");const st={me,profiles:[],bills:[],members:[],items:[],claims:[],payments:[]};
+    if(me&&me.active&&!me.must_setup){const t=["profiles","bills","bill_members","items","claims","payments"];
+      const r=await Promise.all(t.map(n=>sb.from(n).select("*")));r.forEach(x=>{if(x.error)throw new Error(x.error.message)});
+      [st.profiles,st.bills,st.members,st.items,st.claims,st.payments]=r.map(x=>x.data)}
+    else if(me)st.profiles=[me];
+    if(!me)LOGIN_NAMES=await rpc("cc_login_names");
+    S=st;onData()}
+  const reload=()=>{clearTimeout(timer);timer=setTimeout(()=>load().catch(e=>toast(e.message)),300)};
+  const after=async p=>{const r=await p;await load();return r};
+  return{demo:false,
+    async init(){if(typeof supabase==="undefined")throw new Error("Keine Verbindung zum Server. Bitte Internet prüfen und neu laden.");
+      sb=supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey);
+      const{data}=await sb.auth.getSession();if(!data.session){const r=await sb.auth.signInAnonymously();if(r.error)throw new Error(r.error.message)}
+      await load();
+      sb.channel("cc").on("postgres_changes",{event:"*",schema:"public"},reload).subscribe();
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden)reload()})},
+    async loginNames(){return LOGIN_NAMES},
+    login:(id,pin)=>after(rpc("cc_login",{p_id:id,p_pin:pin})),
+    logout:()=>after(rpc("cc_logout")),
+    setup:(pin,iban)=>after(rpc("cc_setup",{p_pin:pin,p_iban:iban||""})),
+    setIban:iban=>after(rpc("cc_set_iban",{p_iban:iban||""})),
+    changePin:(o,n)=>rpc("cc_change_pin",{p_old:o,p_new:n}),
+    async scan(dataUrl){const{data,error}=await sb.functions.invoke("scan",{body:{image:dataUrl.split(",")[1],mediaType:"image/jpeg"}});
+      if(error){let m="Der KI-Scan hat nicht geklappt.";try{const j=await error.context.json();if(j.error)m=j.error}catch(e){}throw new Error(m)}
+      if(data.error)throw new Error(data.error);return data},
+    createBill:d=>after(rpc("cc_create_bill",{p:d})),
+    async setClaim(iid,units,user){const m=S.me.id,u=user||m;const it=S.items.find(i=>i.id===iid);
+      S.claims=S.claims.filter(c=>!(c.item_id===iid&&c.user_id===u));if(units>0)S.claims.push({item_id:iid,bill_id:it.bill_id,user_id:u,units:isUnit(it)?units:1});render();
+      try{await rpc("cc_set_claim",{p_item:iid,p_units:units,p_user:user||null})}finally{await load()}},
+    setDone:(b,d)=>after(rpc("cc_set_done",{p_bill:b,p_done:d})),
+    closeSelection:b=>after(rpc("cc_close_selection",{p_bill:b})),
+    reportPayment:(b,m,c)=>after(rpc("cc_report_payment",{p_bill:b,p_method:m,p_amount:c/100})),
+    confirm:(b,d,ok,m,c)=>after(rpc("cc_confirm_payment",{p_bill:b,p_debtor:d,p_ok:ok,p_method:m||"bar",p_amount:c/100})),
+    deleteBill:b=>after(rpc("cc_delete_bill",{p_bill:b})),
+    async image(b){const{data,error}=await sb.from("bill_images").select("data").eq("bill_id",b).maybeSingle();if(error)throw new Error(error.message);return data?.data},
+    addMember:(f,l)=>after(rpc("cc_admin_add",{p_first:f,p_last:l})),
+    renameMember:(id,f,l)=>after(rpc("cc_admin_rename",{p_id:id,p_first:f,p_last:l})),
+    resetCode:id=>after(rpc("cc_admin_reset_code",{p_id:id})),
+    removeMember:id=>after(rpc("cc_admin_remove",{p_id:id})),
+    setAdmin:(id,v)=>after(rpc("cc_admin_set_admin",{p_id:id,p_val:v}))
+  }}
+
+/* ---------- Darstellung ---------- */
+function route(){const h=(location.hash||"#/").slice(2).split("/");return{page:h[0]||"",arg:h[1]||""}}
+function onData(){READY=true;const r=route();if(r.page==="neu"&&draft&&draft.stage!=="pick")return;render()}
+function header(){return`<header class="top"><div class="logo">Chaoten <b>Cash</b></div><a class="avatar" href="#/profil" aria-label="Profil">${esc(ini(S.me.id))}</a></header>`}
+function nav(page){const T=tasks().filter(t=>t.cls!=="grey").length;
+  const L=[["","Start",IC.home],["rechnungen","Offen",IC.list],["archiv","Archiv",IC.arch],["gruppe","Gruppe",IC.users]];
+  const n=$("#nav");n.hidden=false;n.innerHTML=`<div class="in">${L.map(([p,l,i])=>`<a href="#/${p}" class="${page===p?"on":""}">${i}<span>${l}</span>${p===""&&T?`<span class="bd">${T}</span>`:""}</a>`).join("")}</div>`}
+function demoBar(){const el=$("#demobar");if(!DEMO){el.className="";el.innerHTML="";return}
+  el.className="demo";el.innerHTML=`<span>Demo</span>${S.me?`<select data-chg="demouser">${S.profiles.filter(p=>p.active).map(p=>`<option value="${p.id}" ${p.id===S.me.id?"selected":""}>als ${esc(p.first_name)}</option>`).join("")}</select>`:"<span>· nur auf diesem Gerät</span>"}`}
+
+function render(){const app=$("#app");demoBar();
+  if(FATAL){app.innerHTML=`<div class="login"><div class="brand"><div class="mono">CC</div><div class="logo">Chaoten <b>Cash</b></div></div><div class="note red">${esc(FATAL)}</div><button class="btn dark" onclick="location.reload()">Neu laden</button></div>`;return}
+  if(!READY)return;
+  const r=route();
+  if(!S.me){$("#nav").hidden=true;return renderLogin()}
+  if(!S.me.active){$("#nav").hidden=true;app.innerHTML=`<div class="login"><div class="note red">Dein Zugang wurde deaktiviert. Bitte melde dich beim Administrator.</div><button class="btn" data-act="logout">Abmelden</button></div>`;return}
+  if(S.me.must_setup){$("#nav").hidden=true;return renderSetup()}
+  let html="";
+  switch(r.page){
+    case"r":html=pageBill(r.arg);break;
+    case"neu":html=pageNew();break;
+    case"rechnungen":html=pageList(false);break;
+    case"archiv":html=pageList(true);break;
+    case"gruppe":html=pageGroup();break;
+    case"profil":html=pageProfile();break;
+    default:html=pageHome()}
+  app.innerHTML=html;if(r.page==="neu")$("#nav").hidden=true;else nav(r.page==="r"?"":r.page)}
+
+async function renderLogin(){const names=await API.loginNames();
+  $("#app").innerHTML=`<div class="login"><div class="brand"><div class="mono">CC</div><div class="logo">Chaoten <b>Cash</b></div><div class="eyebrow">Rechnungen unter Freunden</div></div>
+  ${DEMO?'<div class="note">Demo: Wähle eine Person und sieh dir die App aus ihrer Sicht an. Eine PIN brauchst du hier nicht. Oben kannst du jederzeit die Person wechseln.</div>':""}
+  <label class="field"><span>Wer bist du?</span><select class="inp" id="lname"><option value="">Bitte wählen …</option>${names.map(n=>`<option value="${esc(n.id)}">${esc(n.label)}</option>`).join("")}</select></label>
+  ${DEMO?"":`<label class="field"><span>PIN oder Startcode</span><input class="inp" id="lpin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="current-password"></label>`}
+  <button class="btn dark" data-act="login">Anmelden</button>
+  <p class="hint center">Neu dabei? Der Administrator schickt dir einen Startcode. Damit meldest du dich beim ersten Mal an und legst dann deine eigene PIN und deine IBAN fest.</p></div>`}
+
+function renderSetup(){const me=S.me,needIban=!me.is_admin;
+  $("#app").innerHTML=`<div class="login" style="padding-top:calc(40px + env(safe-area-inset-top))"><div class="eyebrow">Erste Anmeldung</div><h1 style="margin:6px 0 18px">Willkommen, ${esc(me.first_name)}!</h1>
+  ${DEMO?"":`<label class="field"><span>Deine neue PIN (4 bis 8 Ziffern)</span><input class="inp" id="spin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password"></label>
+  <label class="field"><span>PIN wiederholen</span><input class="inp" id="spin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password"></label>`}
+  <label class="field"><span>Deine IBAN${needIban?"":" (empfohlen)"}</span><input class="inp" id="siban" placeholder="AT.. .... .... .... ...." autocomplete="off" autocapitalize="characters" value="${esc(ibanFmt(me.iban))}"></label>
+  <div class="note">Deine IBAN wird nur angezeigt, damit die anderen sie mit einem Tipp kopieren und in ihre Bank-App einfügen können. Sie ist mit keinem Konto verknüpft, es wird nichts automatisch abgebucht.</div>
+  <button class="btn dark" data-act="setup">Speichern und loslegen</button>
+  <p class="hint center"><span class="linkbtn" data-act="logout">Abmelden</span></p></div>`}
+
+function tasks(){if(!S.me)return[];const me=S.me.id,out=[];
+  for(const b of S.bills){if(b.status==="bezahlt")continue;const I=info(b);
+    if(b.status==="auswahl"){
+      if(I.isMember&&!I.myDone)out.push({b,cls:"red",t:"Positionen auswählen",s:`${I.isCreator?"Deine Rechnung":first(b.created_by)+"s Rechnung"} · ${b.merchant}`,a:I.mine?eur(I.mine):""});
+      else if(I.canManage&&I.open.length&&!I.notDone.length)out.push({b,cls:"red",t:`${I.open.length} Position${I.open.length>1?"en":""} ohne Zuordnung`,s:`${b.merchant} · bitte zuweisen`,a:""})}
+    else{const d=I.debts.find(x=>x.user===me);
+      if(d&&!d.pay)out.push({b,cls:"red",t:`Zahlen an ${first(b.created_by)}`,s:b.merchant,a:eur(d.cents),ac:"red"});
+      else if(d&&d.pay.status==="gemeldet")out.push({b,cls:"grey",t:"Wartet auf Bestätigung",s:`${b.merchant} · ${d.pay.method==="bar"?"bar":"Überweisung"}`,a:eur(d.cents)});
+      if(I.isCreator)for(const x of I.debts.filter(x=>x.pay&&x.pay.status==="gemeldet"))out.push({b,cls:"green",t:`${first(x.user)} hat bezahlt`,s:`${b.merchant} · ${x.pay.method==="bar"?"bar":"Überweisung"} · bitte bestätigen`,a:eur(x.cents),ac:"green"})}}
+  return out}
+function balances(){const me=S.me.id;let owe=0,get=0;
+  for(const b of S.bills){if(b.status!=="zahlung")continue;const I=info(b);
+    for(const d of I.debts){if(d.pay?.status==="bestaetigt")continue;if(d.user===me)owe+=d.cents;if(I.isCreator)get+=d.cents}}
+  return{owe,get}}
+function billCard(b){const I=info(b),paid=b.status==="bezahlt";
+  const prog=b.status==="auswahl"?`${I.its.length-I.open.length} von ${I.its.length} vergeben`:b.status==="zahlung"?`${I.debts.filter(d=>d.pay?.status==="bestaetigt").length} von ${I.debts.length} bezahlt`:`bezahlt ${fmtDate(b.paid_at)}`;
+  return`<a class="card ${paid?"green":"red"}" href="#/r/${b.id}"><div class="row"><div style="min-width:0"><div class="ttl">${esc(b.merchant||"Rechnung")}</div><div class="sub">${fmtDate(b.bill_date||b.created_at)} · bezahlt von ${esc(I.isCreator?"dir":first(b.created_by))}</div></div><div class="r"><div class="amt">${eur(I.sum)}</div>${pill(b)}</div></div>
+  <div class="foot"><span>${prog}</span>${I.mine?`<span>Dein Anteil <b>${eur(I.mine)}</b></span>`:I.isMember?"":"<span>nicht dabei</span>"}</div></a>`}
+const sortBills=a=>a.sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at)));
+
+function pageHome(){const T=tasks(),B=balances(),run=sortBills(S.bills.filter(b=>b.status!=="bezahlt"));
+  return`${header()}
+  <label class="cta"><input type="file" accept="image/*" capture="environment" data-file="1"><span class="ic">${IC.cam}</span><span><span class="t">Neue Rechnung scannen</span><span class="s" style="display:block">Foto machen – die KI erkennt alle Positionen</span></span></label>
+  <div class="sublinks"><label class="filebtn"><input type="file" accept="image/*" data-file="1">Foto aus der Galerie</label><a href="#/neu" data-act="manual">Ohne Foto erfassen</a></div>
+  <div class="bal"><div class="${B.owe?"red":""}"><span>Du schuldest</span><strong>${eur(B.owe)}</strong></div><div class="${B.get?"green":""}"><span>Du bekommst</span><strong>${eur(B.get)}</strong></div></div>
+  <h2>Zu erledigen ${T.length?`<small>${T.length}</small>`:""}</h2>
+  ${T.length?T.map(t=>`<a class="card ${t.cls}" href="#/r/${t.b.id}"><div class="row"><div style="min-width:0"><div class="ttl">${esc(t.t)}</div><div class="sub">${esc(t.s)}</div></div>${t.a?`<div class="amt ${t.ac||""}">${t.a}</div>`:""}</div></a>`).join(""):'<div class="empty">Alles erledigt – nichts offen.</div>'}
+  <h2>Laufende Rechnungen</h2>${run.length?run.slice(0,6).map(billCard).join(""):'<div class="empty">Keine offenen Rechnungen.</div>'}`}
+
+function pageList(arch){let L=sortBills(S.bills.filter(b=>arch?b.status==="bezahlt":b.status!=="bezahlt"));
+  const onlyMine=arch&&sessionStorage.getItem("cc_mine")!=="0";if(onlyMine)L=L.filter(b=>info(b).isMember);
+  return`${header()}<div class="eyebrow">${arch?"Archiv":"Laufend"}</div><h1 style="margin:4px 0 6px">${arch?"Bezahlte Rechnungen":"Offene Rechnungen"}</h1>
+  ${arch?`<div class="chips" style="margin-bottom:14px"><span class="chip ${onlyMine?"sel":""}" data-act="mine" data-v="1">Nur meine</span><span class="chip ${onlyMine?"":"sel"}" data-act="mine" data-v="0">Alle</span></div>`:'<p class="muted" style="font-size:13px;margin-bottom:14px">Rot heißt: hier ist noch etwas offen.</p>'}
+  ${L.length?L.map(billCard).join(""):`<div class="empty">${arch?"Noch keine bezahlten Rechnungen.":"Keine offenen Rechnungen."}</div>`}`}
+
+function itemRow(b,it,I){const me=S.me.id,cl=claimsOf(S,it.id),C=cents(it.amount),sel=b.status==="auswahl";
+  if(it.kind==="anteilig")return`<div class="item ro"><span class="chk auto">%</span><div class="iname">${esc(it.name)}<div class="who">wird anteilig auf alle aufgeteilt</div></div><div class="iamt">${eur(C)}</div></div>`;
+  if(isUnit(it)){const Q=Number(it.qty),taken=unitsTaken(S,it),mu=Number(cl.find(c=>c.user_id===me)?.units||0),open=taken<Q;
+    const who=cl.map(c=>`${esc(first(c.user_id))} ${fq(c.units)}`).join(" · ");const can=sel&&(I.isMember||I.canManage);
+    return`<div class="item ${mu?"me":""} ${open?"open":""} ${can?"":"ro"}" ${can?`data-act="units" data-id="${it.id}"`:""}><span class="chk ${mu?"on":""}">${mu?fq(mu):""}</span>
+    <div class="iname"><span class="q">${fq(Q)}×</span> ${esc(it.name)}<div class="who ${open&&!who?"red":""}">${who}${open?`<span style="color:var(--red)">${who?" · ":""}${fq(Q-taken)} offen</span>`:""}</div></div>
+    <div class="iamt">${eur(C)}<small>je ${eur(Math.round(C/Q))}</small></div></div>`}
+  const mine=cl.some(c=>c.user_id===me),open=!cl.length,can=sel&&I.isMember;const q=Number(it.qty)!==1?`<span class="q">${fq(it.qty)}×</span> `:"";
+  return`<div class="item ${mine?"me":""} ${open?"open":""} ${can?"":"ro"}" ${can?`data-act="claim" data-id="${it.id}"`:""}><span class="chk ${mine?"on tick":""}"></span>
+  <div class="iname">${q}${esc(it.name)}<div class="who ${open?"red":""}">${open?"noch offen":cl.map(c=>esc(first(c.user_id))).join(" · ")+(cl.length>1?" · geteilt":"")}</div></div>
+  <div class="iamt">${eur(C)}${cl.length>1?`<small>je ${eur(Math.round(C/cl.length))}</small>`:""}</div>
+  ${sel&&I.canManage&&open?`<span class="assign" data-act="assign" data-id="${it.id}">zuweisen</span>`:""}</div>`}
+
+function pageBill(id){const b=S.bills.find(x=>x.id===id);if(!b)return`<a class="back" href="#/">${IC.back} Zurück</a><div class="empty">Diese Rechnung gibt es nicht mehr.</div>`;
+  const I=info(b),me=S.me.id,cr=P(b.created_by),sel=b.status==="auswahl",zahl=b.status==="zahlung",paid=b.status==="bezahlt";
+  const doneN=I.mem.filter(m=>m.done).length,assignedN=I.its.length-I.open.length;
+  let h=`<a class="back" href="${paid?"#/archiv":"#/"}">${IC.back} Zurück</a>
+  <div class="dhead"><div class="eyebrow">${fmtDate(b.bill_date||b.created_at)} · bezahlt von ${esc(I.isCreator?"dir":full(b.created_by))}</div><h1 style="margin-top:6px">${esc(b.merchant||"Rechnung")}</h1>
+  <div class="meta"><div>${pill(b)}${b.has_image?`<div style="margin-top:10px"><span class="linkbtn" data-act="img" data-id="${b.id}">${IC.img} Beleg ansehen</span></div>`:""}</div><div class="total">${eur(I.sum)}</div></div>
+  ${b.total!=null&&cents(b.total)!==I.sum?`<div class="sub" style="text-align:right">laut Beleg ${eur(cents(b.total))}</div>`:""}</div>`;
+  // Status
+  if(sel){const pct=I.its.length?Math.round(assignedN/I.its.length*100):0;
+    h+=`<div style="margin-top:14px"><div class="row" style="font-size:13px"><span>${assignedN} von ${I.its.length} Positionen vergeben</span><span class="muted">${doneN}/${I.mem.length} fertig</span></div>
+    <div class="prog ${pct===100?"done":""}"><i style="width:${pct}%"></i></div>
+    <div class="chips">${I.mem.map(m=>`<span class="chip ${m.done?"ok":""} lock"><span class="dot"></span>${esc(m.user_id===me?"Du":first(m.user_id))}</span>`).join("")}</div>
+    ${I.open.length?`<div class="note red" style="margin-top:12px">Noch offen: ${I.open.map(i=>esc((isUnit(i)?fq(Number(i.qty)-unitsTaken(S,i))+"× ":"")+i.name)).join(", ")}</div>`:`<div class="note green" style="margin-top:12px">Alle Positionen sind vergeben.${I.notDone.length?" Es fehlt nur noch die Bestätigung von "+I.notDone.map(u=>esc(u===me?"dir":first(u))).join(", ")+".":""}</div>`}</div>`}
+  if(paid)h+=`<div class="note green" style="margin-top:14px">Vollständig bezahlt am ${fmtDate(b.paid_at)}. Die Rechnung liegt im Archiv.</div>`;
+  // Mein Anteil / Zahlung
+  const myDebt=I.debts.find(d=>d.user===me);
+  if(zahl&&myDebt){const p=myDebt.pay,iban=cr?.iban;
+    if(!p)h+=`<div class="mine" style="border-color:#E9C9C4"><div class="eyebrow" style="color:var(--red)">Du zahlst an ${esc(full(b.created_by))}</div><div class="big" style="color:var(--red)">${eur(myDebt.cents)}</div>
+      ${iban?`<div class="ibanbox"><code>${esc(ibanFmt(iban))}</code><button class="copy" data-act="copy" data-v="${esc(ibanClean(iban))}" data-l="IBAN">${IC.copy} IBAN</button></div>`:`<div class="note">${esc(first(b.created_by))} hat noch keine IBAN hinterlegt – bitte bar zahlen oder nachfragen.</div>`}
+      <div class="row" style="margin-top:10px;gap:8px"><button class="copy" data-act="copy" data-v="${(myDebt.cents/100).toFixed(2).replace(".",",")}" data-l="Betrag">${IC.copy} Betrag</button><button class="copy" data-act="copy" data-v="${esc("Chaoten Cash – "+b.merchant)}" data-l="Verwendungszweck">${IC.copy} Verwendungszweck</button></div>
+      <div class="btns" style="margin-top:14px"><button class="btn dark" data-act="pay" data-m="bank" data-id="${b.id}" data-c="${myDebt.cents}">Überwiesen</button><button class="btn" data-act="pay" data-m="bar" data-id="${b.id}" data-c="${myDebt.cents}">Bar bezahlt</button></div></div>`;
+    else h+=`<div class="mine"><div class="eyebrow">Dein Anteil</div><div class="big">${eur(myDebt.cents)}</div><span class="st ${p.status==="bestaetigt"?"green":"grey"}">${p.status==="bestaetigt"?"✓ Zahlung bestätigt":`${p.method==="bar"?"Barzahlung":"Überweisung"} gemeldet – ${esc(first(b.created_by))} bestätigt noch`}</span></div>`}
+  else if(I.isMember||I.mine){h+=`<div class="mine"><div class="row"><div><div class="eyebrow">${I.isCreator?"Dein eigener Anteil":sel?"Dein Anteil bisher":"Dein Anteil"}</div><div class="big" style="margin-bottom:${sel?10:0}px">${eur(I.mine)}</div></div>${I.isCreator&&!sel?`<div class="r"><div class="sub">Du bekommst</div><div class="amt" style="color:${paid?"var(--green)":"var(--red)"}">${eur(I.debts.reduce((s,d)=>s+d.cents,0))}</div></div>`:""}</div>
+    ${sel&&I.isMember?(I.myDone?`<div class="row"><span class="st green">✓ Du bist fertig</span><button class="btn sm" data-act="done" data-id="${b.id}" data-v="0">Wieder bearbeiten</button></div>`:`<button class="btn gold" data-act="done" data-id="${b.id}" data-v="1">${I.mine?"Fertig – meine Auswahl ist komplett":"Nichts davon war meins"}</button><div class="hint" style="margin-top:8px">Tippe unten alles an, was du hattest. Geteilte Positionen werden automatisch aufgeteilt.</div>`):""}</div>`}
+  // Abrechnung
+  if(!sel&&I.debts.length){h+=`<h2>Abrechnung</h2><div class="settle">${I.debts.map(d=>{const p=d.pay,st=!p?'<span class="st red">offen</span>':p.status==="bestaetigt"?`<span class="st green">✓ erhalten · ${p.method==="bar"?"bar":"Überweisung"}</span>`:`<span class="st grey">${p.method==="bar"?"bar":"Überweisung"} gemeldet</span>`;
+      const acts=zahl&&(I.isCreator||S.me.is_admin)?(!p?`<div class="acts"><button class="btn sm" data-act="conf" data-id="${b.id}" data-u="${d.user}" data-ok="1" data-m="bar" data-c="${d.cents}">Bar erhalten</button><button class="btn sm" data-act="conf" data-id="${b.id}" data-u="${d.user}" data-ok="1" data-m="bank" data-c="${d.cents}">Überweisung erhalten</button></div>`:p.status==="gemeldet"?`<div class="acts"><button class="btn sm green" data-act="conf" data-id="${b.id}" data-u="${d.user}" data-ok="1" data-m="${p.method}" data-c="${d.cents}">Erhalten ✓</button><button class="btn sm" data-act="conf" data-id="${b.id}" data-u="${d.user}" data-ok="0">Nicht erhalten</button></div>`:""):"";
+      return`<div class="srow"><div class="row"><div><div class="ttl" style="font-size:14px">${esc(d.user===me?"Du":full(d.user))}</div>${st}</div><div class="amt ${p?.status==="bestaetigt"?"":"red"}" style="${p?.status==="bestaetigt"?"color:var(--green)":"color:var(--red)"}">${eur(d.cents)}</div></div>${acts}</div>`}).join("")}</div>`}
+  // Positionen
+  h+=`<h2>Positionen <small>${sel&&I.isMember?"antippen = meins":""}</small></h2><div class="items">${I.its.map(it=>itemRow(b,it,I)).join("")||'<div class="empty">Keine Positionen</div>'}</div>`;
+  // Aktionen
+  const acts=[];
+  if(I.canManage&&!paid)acts.push(`<button class="btn" data-act="remind" data-id="${b.id}">${IC.wa} Gruppe per WhatsApp erinnern</button>`);
+  if(sel&&I.canManage&&!I.open.length&&I.notDone.length)acts.push(`<button class="btn dark" data-act="close" data-id="${b.id}">Auswahl abschließen und abrechnen</button>`);
+  if(I.canManage&&(sel||S.me.is_admin))acts.push(`<button class="btn redl" data-act="delbill" data-id="${b.id}">Rechnung löschen</button>`);
+  if(acts.length)h+=`<div class="stack" style="margin-top:22px">${acts.join("")}</div>`;
+  return h}
+
+/* ---------- Neue Rechnung ---------- */
+function newDraft(stage,image){const me=S.me.id;return{stage,image:image||null,merchant:"",date:todayISO(),total:"",items:[],members:new Set(activeMembers().map(p=>p.id).filter(id=>id!==me)),scanned:false}}
+function pageNew(){if(!draft)draft=newDraft("review");const d=draft,me=S.me.id;
+  if(d.stage==="scan")return`<a class="back" href="#/" data-act="cancelnew">${IC.back} Abbrechen</a><div class="eyebrow">Neue Rechnung</div><h1 style="margin:4px 0 16px">Wird gelesen …</h1>${d.image?`<img class="preview" src="${d.image}" alt="Beleg">`:""}<div class="spin"></div><p class="center muted" style="font-size:13.5px">Die KI liest deine Rechnung. Das dauert ein paar Sekunden.</p>`;
+  const sumC=d.items.reduce((s,i)=>s+cents(num(i.amount)||0),0);
+  return`<a class="back" href="#/" data-act="cancelnew">${IC.back} Abbrechen</a><div class="eyebrow">Neue Rechnung</div><h1 style="margin:4px 0 14px">Prüfen und senden</h1>
+  ${d.scanned?`<div class="note">${DEMO?"Demo: Hier siehst du das Ergebnis deiner Testrechnung (Hotel Brunner). Im Echtbetrieb liest die KI dein Foto.":"Die KI hat die Rechnung gelesen. Bitte kurz kontrollieren und bei Bedarf korrigieren."}</div>`:""}
+  ${d.image?`<img class="preview" src="${d.image}" alt="Beleg" style="margin-bottom:14px">`:""}
+  <label class="field"><span>Lokal / Geschäft</span><input class="inp" data-d="merchant" value="${esc(d.merchant)}" placeholder="z. B. Gasthaus Zur Post"></label>
+  <div class="row" style="gap:10px;align-items:flex-start"><label class="field" style="flex:1"><span>Datum</span><input class="inp" type="date" data-d="date" value="${esc(d.date)}"></label><label class="field" style="flex:1"><span>Summe laut Beleg</span><input class="inp" inputmode="decimal" data-d="total" value="${esc(d.total)}" placeholder="0,00"></label></div>
+  <h2>Positionen <small>${d.items.length}</small></h2><div class="row muted" style="font-size:11.5px;margin:-4px 2px 6px;justify-content:flex-start;gap:0"><span style="width:76px">Stück</span><span>Betrag gesamt (€)</span></div>
+  ${d.items.map((it,i)=>`<div class="ed"><input class="inp" data-i="${i}" data-f="name" value="${esc(it.name)}" placeholder="Bezeichnung">
+    <div class="l2"><input class="inp" inputmode="numeric" data-i="${i}" data-f="qty" value="${esc(it.qty)}" title="Stück"><input class="inp" inputmode="decimal" data-i="${i}" data-f="amount" value="${esc(it.amount)}" placeholder="Betrag €">
+    <button class="tog ${it.kind==="anteilig"?"on":""}" data-act="tog" data-i="${i}" title="Auf alle anteilig aufteilen (z. B. Trinkgeld)">anteilig</button><button class="del" data-act="delrow" data-i="${i}" aria-label="Löschen">✕</button></div></div>`).join("")}
+  <button class="btn" data-act="addrow">+ Position hinzufügen</button>
+  <div class="sumchk"><span>Summe der Positionen</span><b>${eur(sumC)}</b></div>
+  <div id="diffbox">${diffHtml()}</div>
+  <p class="hint" style="margin-top:4px">Stück: Bei z. B. „8 Bier“ wählt jeder, wie viele davon seine waren. „anteilig“: wird automatisch im Verhältnis auf alle aufgeteilt, z. B. Trinkgeld.</p>
+  <h2>Wer war dabei?</h2>
+  <div class="chips"><span class="chip sel lock">Du</span>${activeMembers().filter(p=>p.id!==me).map(p=>`<span class="chip ${d.members.has(p.id)?"sel":""}" data-act="mem" data-id="${p.id}">${esc(p.first_name)} ${esc(p.last_name)}</span>`).join("")}</div>
+  <div class="stack" style="margin-top:22px"><button class="btn dark" data-act="send">Rechnung an alle senden</button></div>`}
+function diffHtml(){const d=draft,sumC=d.items.reduce((s,i)=>s+cents(num(i.amount)||0),0),totC=num(d.total)!=null?cents(num(d.total)):null,diff=totC!=null?totC-sumC:0;
+  return totC!=null&&diff!==0?`<div class="note red">Differenz zum Beleg: ${eur(diff)}. <span class="linkbtn" data-act="adddiff" style="color:var(--red)">Als eigene Position übernehmen</span></div>`:totC!=null&&d.items.length?'<div class="note green">Passt genau zur Summe laut Beleg.</div>':""}
+function readDraftInputs(){if(!draft)return;document.querySelectorAll("[data-d]").forEach(e=>draft[e.dataset.d]=e.value);document.querySelectorAll("[data-i][data-f]").forEach(e=>draft.items[+e.dataset.i][e.dataset.f]=e.value)}
+function loadImage(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error("Das Bild konnte nicht gelesen werden."));im.src=u})}
+async function compress(file,max=1800,q=.82){const im=await loadImage(file),s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q)}
+async function startScan(file){let img;try{img=await compress(file)}catch(e){return toast(e.message)}
+  draft=newDraft("scan",img);if(location.hash!=="#/neu")location.hash="#/neu";else render();
+  try{const r=await API.scan(img);if(!draft||draft.image!==img)return;
+    Object.assign(draft,{stage:"review",scanned:true,merchant:r.merchant||"",date:r.date||todayISO(),total:r.total!=null?dec(r.total):"",items:(r.items||[]).map(i=>({name:i.name||"",qty:String(i.qty||1),amount:dec(i.amount),kind:i.kind==="anteilig"||i.kind==="trinkgeld"?"anteilig":"normal"}))})}
+  catch(e){if(!draft)return;draft.stage="review";draft.scanned=false;toast(e.message+" Bitte Positionen selbst eintragen.");if(!draft.items.length)draft.items.push({name:"",qty:"1",amount:"",kind:"normal"})}
+  render()}
+
+/* ---------- Gruppe & Profil ---------- */
+function pageGroup(){const A=S.me.is_admin,L=activeMembers();
+  return`${header()}<div class="eyebrow">${L.length} Mitglieder</div><h1 style="margin:4px 0 6px">Die Chaoten</h1><p class="muted" style="font-size:13px;margin-bottom:14px">Tippe auf „IBAN“, um sie für die Bank-App zu kopieren.</p>
+  <div class="mlist">${L.map(p=>`<div class="mrow" ${A?`data-act="member" data-id="${p.id}" style="cursor:pointer"`:""}><span class="avatar">${esc(ini(p.id))}</span><div class="mi"><div class="ttl" style="font-size:14.5px">${esc(p.first_name)} ${esc(p.last_name)}${p.is_admin?'<span class="badge">Admin</span>':""}${p.must_setup?'<span class="badge red">noch nicht angemeldet</span>':""}</div><div class="ib">${p.iban?esc(ibanFmt(p.iban)):"keine IBAN hinterlegt"}</div></div>${p.iban?`<button class="copy" data-act="copy" data-v="${esc(ibanClean(p.iban))}" data-l="IBAN">${IC.copy} IBAN</button>`:""}</div>`).join("")}</div>
+  ${A?`<div class="stack" style="margin-top:16px"><button class="btn dark" data-act="addmember">+ Mitglied hinzufügen</button></div><p class="hint">Als Administrator tippst du auf ein Mitglied, um den Namen zu ändern, einen neuen Startcode zu schicken oder es zu entfernen.</p>`:""}`}
+function pageProfile(){const me=S.me;
+  return`${header()}<div class="eyebrow">Mein Profil</div><h1 style="margin:4px 0 16px">${esc(me.first_name)} ${esc(me.last_name)}</h1>
+  <div class="field"><span>Meine IBAN</span>${me.iban?`<div class="ibanbox"><code>${esc(ibanFmt(me.iban))}</code><button class="copy" data-act="copy" data-v="${esc(ibanClean(me.iban))}" data-l="IBAN">${IC.copy}</button></div>`:'<div class="note red">Noch keine IBAN hinterlegt.</div>'}</div>
+  <div class="stack"><button class="btn" data-act="editiban">IBAN ändern</button>${DEMO?"":'<button class="btn" data-act="editpin">PIN ändern</button>'}</div>
+  <h2>Als App installieren</h2>
+  <ol class="steps"><li><b>Handy, Firefox:</b> Menü ⋮ → „Zum Startbildschirm hinzufügen“.</li><li><b>iPhone, Safari:</b> Teilen-Symbol → „Zum Home-Bildschirm“.</li><li><b>Android, Chrome:</b> Menü ⋮ → „App installieren“.</li><li><b>Mac, Chrome:</b> Menü ⋮ → „Streamen, speichern und teilen“ → „Seite als App installieren“.</li></ol>
+  <div class="stack" style="margin-top:22px"><button class="btn" data-act="share">${IC.wa} App-Link an Freunde schicken</button><button class="btn redl" data-act="logout">Abmelden</button>${DEMO?'<button class="btn" data-act="demoreset">Demo zurücksetzen</button>':""}</div>
+  <p class="hint center">Chaoten Cash${DEMO?" · Demo-Modus":""}</p>`}
+
+/* ---------- Sheets ---------- */
+function sheet(html){$("#sheetin").innerHTML='<div class="grab"></div>'+html;$("#sheet").classList.add("on")}
+function closeSheet(){$("#sheet").classList.remove("on")}
+$("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
+function unitsSheet(iid){const it=S.items.find(i=>i.id===iid);if(!it)return closeSheet();const b=S.bills.find(x=>x.id===it.bill_id),I=info(b),me=S.me.id,Q=Number(it.qty),taken=unitsTaken(S,it);
+  const ppl=I.canManage?I.mem.map(m=>m.user_id):[me];ppl.sort((a,c)=>a===me?-1:c===me?1:first(a).localeCompare(first(c),"de"));
+  sheet(`<h3>${fq(Q)}× ${esc(it.name)}</h3><p class="muted" style="font-size:13px;margin-bottom:8px">${eur(cents(it.amount))} gesamt · je ${eur(Math.round(cents(it.amount)/Q))} · <b style="color:${taken<Q?"var(--red)":"var(--green)"}">${fq(Q-taken)} offen</b></p>
+  ${ppl.map(u=>{const n=Number(claimsOf(S,iid).find(c=>c.user_id===u)?.units||0);return`<div class="stepper"><span>${esc(u===me?"Ich":full(u))}</span><div class="ctl"><button data-act="step" data-id="${iid}" data-u="${u}" data-v="${n-1}" ${n<=0?"disabled style='opacity:.3'":""}>−</button><b>${fq(n)}</b><button data-act="step" data-id="${iid}" data-u="${u}" data-v="${n+1}" ${taken>=Q?"disabled style='opacity:.3'":""}>+</button></div></div>`}).join("")}
+  <button class="btn dark" style="margin-top:16px" data-act="closesheet">Fertig</button>`)}
+function assignSheet(iid){const it=S.items.find(i=>i.id===iid);const b=S.bills.find(x=>x.id===it.bill_id),I=info(b);
+  if(isUnit(it))return unitsSheet(iid);const cl=claimsOf(S,iid).map(c=>c.user_id);
+  sheet(`<h3>${esc(it.name)}</h3><p class="muted" style="font-size:13px;margin-bottom:8px">${eur(cents(it.amount))} · Wer hatte das? Mehrere = wird geteilt.</p>
+  ${I.mem.map(m=>`<div class="toggle" data-act="asg" data-id="${iid}" data-u="${m.user_id}"><span>${esc(m.user_id===S.me.id?"Ich":full(m.user_id))}</span><span class="chk ${cl.includes(m.user_id)?"on tick":""}"></span></div>`).join("")}
+  <button class="btn dark" style="margin-top:16px" data-act="closesheet">Fertig</button>`)}
+function codeSheet(id,code){const p=P(id),name=p?p.first_name:"";
+  const msg=`Hallo ${name}! Hier ist dein Zugang zu Chaoten Cash, unserer App zum Aufteilen von Rechnungen:\n${APP_URL}\n\n1. Link öffnen und deinen Namen wählen\n2. Startcode eingeben: ${code}\n3. Eigene PIN und IBAN festlegen\n\nTipp: Danach die Seite zum Startbildschirm hinzufügen.`;
+  sheet(`<h3>Startcode für ${esc(name)}</h3><p class="muted" style="font-size:13px">Gilt nur für die erste Anmeldung. Danach legt ${esc(name)} eine eigene PIN fest.</p><div class="code">${esc(code)}</div>
+  <div class="stack"><button class="btn green" data-act="wa" data-v="${esc(msg)}">${IC.wa} Per WhatsApp schicken</button><button class="btn" data-act="copy" data-v="${esc(msg)}" data-l="Nachricht">${IC.copy} Nachricht kopieren</button><button class="btn" data-act="closesheet">Schließen</button></div>`)}
+function memberSheet(id){const p=P(id),self=id===S.me.id;
+  sheet(`<h3>${esc(p.first_name)} ${esc(p.last_name)}</h3><p class="muted" style="font-size:13px;margin-bottom:14px">${p.must_setup?"Hat sich noch nicht angemeldet.":"Angemeldet"}${p.iban?" · IBAN hinterlegt":" · keine IBAN"}</p>
+  <label class="field"><span>Vorname</span><input class="inp" id="mf" value="${esc(p.first_name)}"></label><label class="field"><span>Nachname</span><input class="inp" id="ml" value="${esc(p.last_name)}"></label>
+  <div class="stack"><button class="btn dark" data-act="rename" data-id="${id}">Namen speichern</button>
+  <button class="btn" data-act="newcode" data-id="${id}">Neuen Startcode erzeugen</button>
+  ${self?"":`<button class="btn" data-act="mkadmin" data-id="${id}" data-v="${p.is_admin?0:1}">${p.is_admin?"Admin-Rechte entfernen":"Zum Administrator machen"}</button><button class="btn redl" data-act="rmmember" data-id="${id}">Aus der Gruppe entfernen</button>`}</div>
+  <p class="hint">„Neuer Startcode“ hilft, wenn jemand seine PIN vergessen hat: Die alte PIN gilt dann nicht mehr.</p>`)}
+
+/* ---------- Aktionen ---------- */
+const ACT={
+  async login(){const id=$("#lname").value;if(!id)return toast("Bitte deinen Namen wählen.");const pin=DEMO?"":$("#lpin").value.trim();if(!DEMO&&!pin)return toast("Bitte PIN oder Startcode eingeben.");await API.login(id,pin);location.hash="#/"},
+  async setup(){const iban=$("#siban").value;
+    if(!DEMO){const a=$("#spin1").value.trim(),b=$("#spin2").value.trim();if(!/^\d{4,8}$/.test(a))return toast("Die PIN braucht 4 bis 8 Ziffern.");if(a!==b)return toast("Die beiden PINs stimmen nicht überein.");
+      if(iban&&!ibanValid(iban))return $("#siban").classList.add("bad"),toast("Diese IBAN stimmt nicht. Bitte prüfen.");if(!S.me.is_admin&&!iban)return toast("Bitte deine IBAN eingeben.");return API.setup(a,ibanClean(iban))}
+    if(iban&&!ibanValid(iban))return toast("Diese IBAN stimmt nicht. Bitte prüfen.");if(!S.me.is_admin&&!iban)return toast("Bitte deine IBAN eingeben.");await API.setup("",ibanClean(iban))},
+  async logout(){closeSheet();await API.logout();location.hash="#/"},
+  copy(el){copy(el.dataset.v,el.dataset.l)},
+  wa(el){wa(el.dataset.v)},
+  closesheet(){closeSheet()},
+  manual(el,e){e.preventDefault();draft=newDraft("review");draft.items.push({name:"",qty:"1",amount:"",kind:"normal"});location.hash="#/neu";render()},
+  cancelnew(el,e){e.preventDefault();if(draft&&draft.items.length&&draft.stage==="review"&&!confirm("Rechnung verwerfen?"))return;draft=null;location.hash="#/"},
+  addrow(){readDraftInputs();draft.items.push({name:"",qty:"1",amount:"",kind:"normal"});render()},
+  delrow(el){readDraftInputs();draft.items.splice(+el.dataset.i,1);render()},
+  tog(el){readDraftInputs();const it=draft.items[+el.dataset.i];it.kind=it.kind==="anteilig"?"normal":"anteilig";render()},
+  adddiff(){readDraftInputs();const sumC=draft.items.reduce((s,i)=>s+cents(num(i.amount)||0),0),diff=cents(num(draft.total))-sumC;draft.items.push({name:diff>0?"Trinkgeld / Differenz":"Rabatt / Differenz",qty:"1",amount:dec(diff/100),kind:"anteilig"});render()},
+  mem(el){readDraftInputs();const s=draft.members;s.has(el.dataset.id)?s.delete(el.dataset.id):s.add(el.dataset.id);render()},
+  async send(el){readDraftInputs();const d=draft;const items=[];
+    for(const it of d.items){if(!it.name.trim()&&!String(it.amount).trim())continue;const a=num(it.amount),q=num(it.qty)||1;
+      if(a==null)return toast(`Bitte den Betrag bei „${it.name||"Position"}“ prüfen.`);if(q<=0)return toast("Die Stückzahl muss größer als 0 sein.");
+      items.push({name:it.name.trim()||"Position",qty:q,amount:Math.round(a*100)/100,kind:it.kind})}
+    if(!items.length)return toast("Bitte mindestens eine Position eintragen.");if(!d.merchant.trim())return toast("Bitte das Lokal bzw. Geschäft eintragen.");
+    el.disabled=true;el.textContent="Wird gesendet …";
+    try{const id=await API.createBill({merchant:d.merchant.trim(),date:d.date||null,total:num(d.total),items,members:[...d.members],image:d.image||""});
+      const b={merchant:d.merchant.trim()},sum=items.reduce((s,i)=>s+cents(i.amount),0);draft=null;location.hash="#/r/"+id;
+      setTimeout(()=>sheet(`<h3>Rechnung ist drinnen</h3><p class="muted" style="font-size:13.5px;margin-bottom:16px">Alle, die dabei waren, sehen sie jetzt in der App und können ihre Positionen antippen. Soll die Gruppe Bescheid bekommen?</p>
+        <div class="stack"><button class="btn green" data-act="wa" data-v="${esc(`Neue Rechnung in Chaoten Cash: ${b.merchant} (${eur(sum)}). Bitte tippt eure Positionen an:\n${APP_URL}#/r/${id}`)}">${IC.wa} In der WhatsApp-Gruppe melden</button><button class="btn" data-act="closesheet">Nicht nötig</button></div>`),300)}
+    catch(e){el.disabled=false;el.textContent="Rechnung an alle senden";throw e}},
+  async claim(el){const it=S.items.find(i=>i.id===el.dataset.id);const mine=S.claims.some(c=>c.item_id===it.id&&c.user_id===S.me.id);await API.setClaim(it.id,mine?0:1)},
+  units(el){unitsSheet(el.dataset.id)},
+  assign(el){assignSheet(el.dataset.id)},
+  async step(el){const u=el.dataset.u===S.me.id?null:el.dataset.u;await API.setClaim(el.dataset.id,Math.max(0,+el.dataset.v),u);unitsSheet(el.dataset.id)},
+  async asg(el){const on=S.claims.some(c=>c.item_id===el.dataset.id&&c.user_id===el.dataset.u);await API.setClaim(el.dataset.id,on?0:1,el.dataset.u===S.me.id?null:el.dataset.u);assignSheet(el.dataset.id)},
+  async done(el){await API.setDone(el.dataset.id,el.dataset.v==="1");if(el.dataset.v==="1")toast("Danke! Deine Auswahl ist gespeichert.")},
+  async close(el){if(!confirm("Auswahl jetzt abschließen? Danach kann niemand mehr Positionen ändern."))return;await API.closeSelection(el.dataset.id)},
+  async pay(el){const m=el.dataset.m;if(!confirm(m==="bar"?"Hast du bar bezahlt?":"Hast du den Betrag überwiesen?"))return;await API.reportPayment(el.dataset.id,m,+el.dataset.c);toast("Gemeldet. Jetzt muss nur noch bestätigt werden.")},
+  async conf(el){const ok=el.dataset.ok==="1";if(!ok&&!confirm("Zahlung als nicht erhalten markieren? Sie wird dann wieder als offen angezeigt."))return;await API.confirm(el.dataset.id,el.dataset.u,ok,el.dataset.m,+el.dataset.c||0)},
+  async delbill(el){if(!confirm("Diese Rechnung wirklich für alle löschen?"))return;await API.deleteBill(el.dataset.id);location.hash="#/"},
+  async img(el){sheet('<h3>Beleg</h3><div class="spin"></div>');const src=await API.image(el.dataset.id);sheet(src?`<h3>Beleg</h3><img class="img-full" src="${src}" alt="Beleg"><button class="btn" style="margin-top:14px" data-act="closesheet">Schließen</button>`:'<h3>Beleg</h3><p class="muted">Das Foto ist auf diesem Gerät nicht verfügbar.</p>')},
+  remind(el){const b=S.bills.find(x=>x.id===el.dataset.id),I=info(b);let t;
+    if(b.status==="auswahl"){t=`Erinnerung „${b.merchant}“ in Chaoten Cash:`;if(I.open.length)t+=`\nNoch offen: ${I.open.map(i=>i.name).join(", ")}`;if(I.notDone.length)t+=`\nNoch nicht fertig: ${I.notDone.map(u=>first(u)).join(", ")}`}
+    else t=`Erinnerung „${b.merchant}“ in Chaoten Cash – noch offen:\n${I.debts.filter(d=>!d.pay||d.pay.status!=="bestaetigt").map(d=>`${first(d.user)}: ${eur(d.cents)}`).join("\n")}`;
+    wa(t+`\n${APP_URL}#/r/${b.id}`)},
+  mine(el){sessionStorage.setItem("cc_mine",el.dataset.v);render()},
+  editiban(){sheet(`<h3>IBAN ändern</h3><label class="field" style="margin-top:12px"><span>IBAN</span><input class="inp" id="eiban" value="${esc(ibanFmt(S.me.iban))}" autocapitalize="characters"></label><button class="btn dark" data-act="saveiban">Speichern</button>`)},
+  async saveiban(){const v=$("#eiban").value;if(v&&!ibanValid(v))return toast("Diese IBAN stimmt nicht. Bitte prüfen.");await API.setIban(ibanClean(v));closeSheet();toast("IBAN gespeichert")},
+  editpin(){sheet(`<h3>PIN ändern</h3><label class="field" style="margin-top:12px"><span>Aktuelle PIN</span><input class="inp" id="op" type="password" inputmode="numeric"></label><label class="field"><span>Neue PIN (4–8 Ziffern)</span><input class="inp" id="np" type="password" inputmode="numeric"></label><button class="btn dark" data-act="savepin">Speichern</button>`)},
+  async savepin(){const n=$("#np").value.trim();if(!/^\d{4,8}$/.test(n))return toast("Die PIN braucht 4 bis 8 Ziffern.");await API.changePin($("#op").value.trim(),n);closeSheet();toast("PIN geändert")},
+  share(){wa(`Hier ist unsere App zum Aufteilen von Rechnungen: ${APP_URL}`)},
+  demoreset(){if(confirm("Alle Demo-Daten auf diesem Gerät zurücksetzen?"))API.reset()},
+  member(el){if(el.closest("[data-act]")!==el)return;memberSheet(el.dataset.id)},
+  addmember(){sheet(`<h3>Mitglied hinzufügen</h3><label class="field" style="margin-top:12px"><span>Vorname</span><input class="inp" id="mf"></label><label class="field"><span>Nachname</span><input class="inp" id="ml"></label><button class="btn dark" data-act="createmember">Anlegen und Startcode erzeugen</button>`)},
+  async createmember(){const f=$("#mf").value.trim(),l=$("#ml").value.trim();if(!f)return toast("Bitte einen Vornamen eingeben.");const r=await API.addMember(f,l);codeSheet(r.id,r.code)},
+  async rename(el){const f=$("#mf").value.trim(),l=$("#ml").value.trim();if(!f)return toast("Bitte einen Vornamen eingeben.");await API.renameMember(el.dataset.id,f,l);closeSheet();toast("Gespeichert")},
+  async newcode(el){if(!confirm("Neuen Startcode erzeugen? Die bisherige PIN gilt dann nicht mehr."))return;const c=await API.resetCode(el.dataset.id);codeSheet(el.dataset.id,c)},
+  async mkadmin(el){await API.setAdmin(el.dataset.id,el.dataset.v==="1");closeSheet();toast("Gespeichert")},
+  async rmmember(el){const p=P(el.dataset.id);if(!confirm(`${p.first_name} ${p.last_name} wirklich aus der Gruppe entfernen? Bestehende Rechnungen bleiben erhalten.`))return;await API.removeMember(el.dataset.id);closeSheet();toast("Entfernt")}
+};
+document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;const f=ACT[el.dataset.act];if(!f)return;
+  if(el.tagName==="A")e.preventDefault();if(el._busy)return;el._busy=true;Promise.resolve(run(()=>f(el,e))).finally(()=>{el._busy=false})});
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.dataset.file&&t.files&&t.files[0]){startScan(t.files[0]);t.value=""}
+  if(t.dataset.chg==="demouser")run(()=>API.login(t.value))});
+document.addEventListener("input",e=>{const t=e.target;if(!draft)return;
+  if(t.dataset.d){draft[t.dataset.d]=t.value;if(t.dataset.d==="total")softSum()}
+  if(t.dataset.i!=null&&t.dataset.f){draft.items[+t.dataset.i][t.dataset.f]=t.value;if(t.dataset.f==="amount")softSum()}});
+function softSum(){const el=document.querySelector(".sumchk b");if(el)el.textContent=eur(draft.items.reduce((s,i)=>s+cents(num(i.amount)||0),0));const d=$("#diffbox");if(d)d.innerHTML=diffHtml()}
+window.addEventListener("hashchange",()=>{closeSheet();if(route().page!=="neu")draft=null;render();window.scrollTo(0,0)});
+
+(async()=>{try{API=DEMO?DemoAPI():LiveAPI();await API.init()}catch(e){console.error(e);FATAL=e.message||"Die App konnte nicht starten.";render()}})();
+</script>
+</body>
+</html>

@@ -20,3 +20,10 @@ Gilt für jede Arbeit an dieser App. Auftraggeber: Thomas (LSV NÖ Ski Alpin). I
 
 ## Automatik
 - Geplante Claude-Aufgabe „NÖ Ski Alpin: Analyse & App-Aktualisierung (stündlich)“, Minute 43: aktualisiert nur Datenzeilen in `index.html` (RAW_PAST, RAW_ATH, RAW_FULL, RAW_SZ, RAW_WC, APP_META, APP_LOG) und pusht. Keinen anderen Code in diesen Zeilen ändern.
+
+## Unterprojekt: Chaoten Cash (`chaoten-cash/`)
+- Eigene, von NÖ Ski unabhängige Web-App von Thomas für seine Freundesgruppe: Rechnungen scannen (KI), Positionen aufteilen, Zahlungen rot/grün. Live: https://noeski-alpin.github.io/chaoten-cash/
+- Alles in `chaoten-cash/index.html` (+ `manifest.json`, `icon-*.png`). Die stündliche NÖ-Aufgabe darf diesen Ordner nicht anfassen.
+- Ohne Eintrag in `CONFIG` (Supabase-URL/Key) läuft die App im Demo-Modus (Daten nur im Browser). `?demo` erzwingt die Demo.
+- Datenbank: eigenes Supabase-Projekt (NICHT Firebase `noeski-alpin`). SQL und KI-Scan-Funktion liegen in Thomas' Ordner „KI Claude Anthropixs/Rechnungen Freunde“, nicht im Repo.
+- Keine IBANs, Startcodes, PINs oder Belegfotos ins Repo.
