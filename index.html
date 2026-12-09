@@ -1164,7 +1164,7 @@ const tick=t=>{const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(!document.hid
 
 (()=>{/* 3D-Skifahrer:in aus Google-Flow-Video (Veo): echte Bewegung als Bildfolge, fährt über den Banner */
 const snow=document.getElementById('snow');if(!snow||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-const SK={m:{src:'skier-m-anim.webp?v=2',n:111,cols:10,w:186,h:120,fps:24},f:{src:'skier-f-anim.webp?v=2',n:91,cols:10,w:186,h:120,fps:24}};
+const SK={m:{src:'skier-m-anim.webp?v=3',n:44,cols:10,w:186,h:120,fps:24},f:{src:'skier-f-anim.webp?v=3',n:44,cols:10,w:186,h:120,fps:24}};/* nahtlose Schleifen aus den Videos */
 for(const k in SK){const im=new Image();im.onload=()=>{(im.decode?im.decode():Promise.resolve()).then(()=>SK[k].ok=1)};im.src=SK[k].src}
 let gi=Math.random()<.5?0:1,last=-1;const pick=()=>{const g=gi++%2?'f':'m';return SK[g].ok?g:(SK[g==='m'?'f':'m'].ok?(g==='m'?'f':'m'):null)};
 const run=(solo)=>{if(document.hidden)return;const g=pick();if(!g)return;const S=SK[g],hd=snow.parentElement,W=hd.clientWidth,H=hd.clientHeight;
@@ -1174,14 +1174,14 @@ const run=(solo)=>{if(document.hidden)return;const g=pick();if(!g)return;const S
  const V=[[L,mid-6,R,mid+6,.95,1.04],[L,top,R,bot,.84,1.1],[L,top+H*.12,R,mid+H*.1,.9,1.03]];
  let v;do{v=Math.floor(Math.random()*V.length)}while(v===last&&V.length>1);last=v;const[x0,y0,x1,y1,s0,s1]=V[v];
  const el=document.createElement('div');el.className='skv';el.style.cssText=`width:${DW}px;height:${DH}px;background-image:url(${S.src});background-size:${DW*S.cols}px ${DH*rows}px`;snow.appendChild(el);
- const SPD=1.7;/* Veo-Videos laufen gemächlich: 1,7-fach schneller abspielen = Renntempo */
- const dur=S.n/(S.fps*SPD)*1000,t0=performance.now();/* Querung dauert genau so lange wie die Bildfolge: kein Sprung */
+ const MOT=2;/* Körperbewegung doppelt so schnell wie im (gemächlichen) Veo-Video */
+ const dur=Math.max(6500,Math.min(11000,(W+2*DW)/90*1000)),t0=performance.now();/* ruhige Fahrt über den Banner *//* Querung dauert genau so lange wie die Bildfolge: kein Sprung */
  const step=t=>{const p=(t-t0)/dur;if(p>=1){el.remove();return}
   const x=x0+(x1-x0)*p,y=y0+(y1-y0)*p,sc=s0+(s1-s0)*p;
-  const f=Math.min(S.n-1,Math.floor((t-t0)/1000*S.fps*SPD));el.style.backgroundPosition=`${-(f%S.cols)*DW}px ${-Math.floor(f/S.cols)*DH}px`;
+  const f=Math.floor((t-t0)/1000*S.fps*MOT)%S.n;el.style.backgroundPosition=`${-(f%S.cols)*DW}px ${-Math.floor(f/S.cols)*DH}px`;
   el.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(3)})`;el.style.opacity=p<.04?p/.04:p>.96?(1-p)/.04:1;requestAnimationFrame(step)};
- requestAnimationFrame(step);if(!solo&&Math.random()<.35)setTimeout(()=>run(1),500+Math.random()*600)};
-setTimeout(()=>run(),1200);setInterval(()=>run(),4200)})();
+ requestAnimationFrame(step);if(!solo&&Math.random()<.35)setTimeout(()=>run(1),1100+Math.random()*900)};
+setTimeout(()=>run(),1200);setInterval(()=>run(),7800)})();
 </script>
 </body>
 </html>
