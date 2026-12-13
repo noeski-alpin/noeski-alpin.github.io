@@ -10,6 +10,7 @@ Gilt für jede Arbeit an dieser App. Auftraggeber: Thomas (LSV NÖ Ski Alpin). I
 
 ## Arbeitsweise
 - Änderungen direkt in `index.html`, lokal mit Playwright testen (390 px und 1100 px), dann committen und auf `main` pushen.
+- Bei jeder Code-Änderung `const APP_BUILD='…'` in `index.html` erhöhen (z. B. '2026-12-14a'): Geöffnete Apps (auch vom Home-Bildschirm) laden dann beim nächsten Öffnen automatisch neu. Die stündliche Aufgabe ändert APP_BUILD nicht.
 - Zum Anschauen immer die **neue** App https://noeski-alpin.github.io im eingebauten Browser rechts öffnen – nie das alte Artefakt.
 - Daten in Firestore (Zugänge, Fotos) über die geöffnete App im eingebauten Browser schreiben (`firebase.firestore()`), nicht über das Repo.
 
