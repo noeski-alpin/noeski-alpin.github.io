@@ -208,7 +208,7 @@ nav svg{width:22px;height:22px}
 .chip{display:block;font-size:clamp(9px,2.6vw,12px);line-height:1.25;padding:1px 4px;border-radius:5px;background:var(--blue);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip.ev{background:var(--gold);color:#0f1b2d}
 .chip.rn{background:var(--red);color:#fff}.tag.rn{background:var(--red);color:#fff;border-color:var(--red)}
-.chip{text-overflow:clip}@media(max-width:599px){.chip .pl{display:block;font-size:.82em;font-weight:400;opacity:.92;overflow:hidden;white-space:nowrap;line-height:1.15}.chip{text-align:center;padding:1px 2px}}
+.chip{text-overflow:clip}@media(max-width:899px){.chip .pl{display:block;font-size:.88em;font-weight:500;overflow:hidden;white-space:nowrap;line-height:1.15}}@media(max-width:599px){.tday{padding:2px 1px}.chip{text-align:center;padding:1px 1px;font-size:clamp(9px,2.7vw,12px)}.chip .pl{font-size:clamp(7.5px,2.3vw,11px);letter-spacing:-.2px;text-overflow:clip}}
 .chip.more{background:none;color:var(--quiet);padding:0 2px}
 .tc td.rk{box-shadow:inset 6px 0 0 var(--tc);color:var(--tc)}
 .grsel{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:2px 0 8px}
@@ -767,6 +767,7 @@ const TCOLORS=['#1c5cc0','#e31e24','#1d8a4e','#f08c00','#7b3fbf','#0e9aa7','#c21
 const hexOk=c=>/^#[0-9a-fA-F]{6}$/.test(String(c||''));
 const cleanAcc=a=>{const o={};for(const[r]of ROLES)o[r]=(Array.isArray(a&&a[r])?a[r]:[]).filter(x=>x&&x.id&&x.n).map((x,i)=>({id:String(x.id).slice(0,40),n:String(x.n).slice(0,60),code:String(x.code??'').slice(0,20),...(r==='trainer'?{c:hexOk(x.c)?x.c:TCOLORS.at(i%TCOLORS.length)}:{}),...(r==='trainer'||r==='athlet'?{gr:(Array.isArray(x.gr)?x.gr:[]).map(gFix).filter(g=>STUFEN.includes(g))}:{})}));if(!o.admin.length)o.admin=DEFAULT_ACCOUNTS.admin.slice();o.seed=(Array.isArray(a&&a.seed)?a.seed:[]).filter(x=>typeof x==='string').slice(0,50);if(!o.seed.includes('admin2')){if(!o.admin.some(x=>x.id==='admin2'||x.n==='Thomas'))o.admin.splice(1,0,{id:'admin2',n:'Thomas',code:'1234'});o.seed.push('admin2')}o.del=(Array.isArray(a&&a.del)?a.del:[]).filter(x=>x&&x.n).map(x=>({id:String(x.id||'').slice(0,40),n:String(x.n).slice(0,60),code:String(x.code??'').slice(0,20),gr:(Array.isArray(x.gr)?x.gr:[]).map(gFix).filter(g=>STUFEN.includes(g)),at:String(x.at||'').slice(0,10)}));const have=new Set([...o.athlet,...o.del].map(x=>x.n)),used=new Set(o.athlet.map(x=>x.code));RAW_K.forEach(k=>{if(have.has(k.n))return;let h=7;for(const ch of k.n)h=(h*31+ch.charCodeAt(0))>>>0;let c=1000+h%9000;while(used.has(String(c)))c=c>=9999?1000:c+1;used.add(String(c));o.athlet.push({id:'k-'+slug(k.n),n:k.n,code:String(c),gr:k.s?[k.s]:[]})});return o};
 const mkUsers=()=>ROLES.flatMap(([r])=>ACC[r].map(u=>({id:u.id,n:u.n,code:u.code,role:r,gr:u.gr||[]})));
+const APP_BUILD='2026-12-13b';
 const ORTE=['Hochkar','Annaberg-Reidl','Lackenhof am Ötscher','Forsteralm','St. Corona am Wechsel','Semmering Hirschenkogel','Mönichkirchen','Trainingszentrum Waidhofen/Ybbs','Kraftraum / Halle'];
 /* Ort-Feld: Auswahl aus ORTE (und bereits verwendeten Orten) oder eigener Ort zum Eintippen */
 const ortIn=(v,blank,req)=>{v=v||'';const L=[...new Set([...ORTE,...(typeof tr!=='undefined'?tr:[]).map(x=>x&&x.o).filter(o=>o&&!ORTE.includes(o)).sort()])],cur=blank?v:(v||ORTE[0]),own=cur&&!L.includes(cur);return `<select class="ortsel" aria-label="Ort">${blank?`<option value="" ${!cur?'selected':''}>${blank}</option>`:''}${L.map(o=>`<option value="${esc(o)}" ${o===cur?'selected':''}>${esc(o)}</option>`).join('')}<option value="__x" ${own?'selected':''}>✏️ Anderer Ort …</option></select><input class="ortx${own?'':' hide'}" name="o" maxlength="80" autocomplete="off" placeholder="Eigenen Ort eingeben" value="${esc(cur)}"${req?' required':''} style="margin-top:6px">`};
@@ -843,7 +844,8 @@ const evSave=async(f,id)=>{const o=evClean(f);if(!/^\d{4}-\d{2}-\d{2}$/.test(o.d
 const evDelete=async id=>{{const x=tr.find(y=>y.id===id);if(x&&!canEditEv(x)){toast('Du kannst nur deine eigenen Einträge löschen.');return false}}if(DB&&evRemote){try{await DB.collection('calendar').doc(id).delete();return true}catch(e){toast('Löschen fehlgeschlagen.');return false}}tr=tr.filter(x=>x.id!==id);save();return true};
 const evOn=k=>tr.filter(x=>x.d<=k&&endOf(x)>=k).sort((a,b)=>(a.type==='event')-(b.type==='event')||a.d.localeCompare(b.d));
 const SHORT={'Kondition':'Kondi','Kombination':'Kombi','Freies Fahren / Technik':'Technik'};
-const chipLabel=x=>{if(x.type==='event')return [x.title,''];const m=/\(([^)]+)\)/.exec(x.di||'');const d=m?m[1]:(SHORT[x.di]||x.di||'Training');return [d,x.o?x.o.split(/[ (]/)[0]:'']};
+const ORT_KURZ={'Annaberg-Reidl':'Annaberg','Lackenhof am Ötscher':'Lackenhof','St. Corona am Wechsel':'St. Corona','Semmering Hirschenkogel':'Semmering','Trainingszentrum Waidhofen/Ybbs':'Waidhofen','Kraftraum / Halle':'Halle'},ortKurz=o=>ORT_KURZ[o]||o.split(/ \(|,/)[0].replace(/^(St\.|Sankt) /,'St. ').split(' ')[0].replace(' ',' ');
+const chipLabel=x=>{if(x.type==='event')return [x.title,''];const m=/\(([^)]+)\)/.exec(x.di||'');const d=m?m[1]:(SHORT[x.di]||x.di||'Training');return [d,x.o?ortKurz(x.o):'']};
 const evLabel=x=>x.type==='event'?x.title:`${x.di||'Training'}${x.o?' · '+x.o:''}`;
 const endOf=x=>x.e||x.d;
 const span=x=>endOf(x)!==x.d?`${dd(x.d).full} bis ${dd(endOf(x)).full}`:dd(x.d).full;
@@ -1153,6 +1155,8 @@ document.addEventListener('submit',ev=>{ev.preventDefault();if(ev.target.classLi
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&(daySheet||evDay||infoOpen)){daySheet=null;evDay=null;evEdit=null;infoOpen=false;renderSheet()}});
 window.addEventListener('hashchange',()=>{daySheet=null;evDay=null;evEdit=null});
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});render();connectDb();
+/* Neue App-Version automatisch laden: APP_BUILD bei jeder Code-Änderung erhöhen (die stündliche Aufgabe ändert ihn nicht) */
+{const chk=async()=>{try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=/const APP_BUILD='([^']+)'/.exec(await r.text());if(m&&m[1]!==APP_BUILD&&!document.querySelector('form:focus-within')){location.reload()}}catch(e){}};setTimeout(chk,3000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()})}
 }
 
 (()=>{/* Digitale Schneeflocken: drei Tiefenebenen (fern, mittel, nah mit Unschärfe) und feine Eiskristalle */
