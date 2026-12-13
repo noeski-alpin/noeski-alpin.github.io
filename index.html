@@ -208,7 +208,7 @@ nav svg{width:22px;height:22px}
 .chip{display:block;font-size:clamp(9px,2.6vw,12px);line-height:1.25;padding:1px 4px;border-radius:5px;background:var(--blue);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip.ev{background:var(--gold);color:#0f1b2d}
 .chip.rn{background:var(--red);color:#fff}.tag.rn{background:var(--red);color:#fff;border-color:var(--red)}
-.chip{text-overflow:clip}@media(max-width:599px){.chip .pl{display:none}.chip{text-align:center;padding:1px 2px}}
+.chip{text-overflow:clip}@media(max-width:599px){.chip .pl{display:block;font-size:.82em;font-weight:400;opacity:.92;overflow:hidden;white-space:nowrap;line-height:1.15}.chip{text-align:center;padding:1px 2px}}
 .chip.more{background:none;color:var(--quiet);padding:0 2px}
 .tc td.rk{box-shadow:inset 6px 0 0 var(--tc);color:var(--tc)}
 .grsel{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:2px 0 8px}
@@ -1000,7 +1000,7 @@ bericht(){if(!seeAll()){location.hash='#start';return V.start()}head('Analyseber
  return pend+`<div class="tile big ttsec" data-ttsi="0" style="cursor:default">${ti('rep')}<small>Stand ${fmtTs(META.updated)}${r.kind?' · '+esc(r.kind):''}</small><h2>${esc(r.title||'Analyse')}</h2><small>${esc(r.summary||'')}</small></div>${'speechSynthesis' in window?`<div class="ttsbar" id="ttsbar" data-src="bericht">${ttsBar('bericht')}</div>`:'<p class="note">Vorlesen wird von diesem Browser nicht unterstützt.</p>'}${sec}${src?`<h3>Quellen</h3><div class="tags">${src}</div>`:''}`},
 termine(){head('Trainingskalender',1);const[y,m]=tmM.split('-').map(Number);const days=new Date(y,m,0).getDate(),off=(new Date(y,m-1,1).getDay()+6)%7;
  const cells=[];for(let i=0;i<off;i++)cells.push('<span class="tday out"></span>');
- for(let d=1;d<=days;d++){const k=`${tmM}-${pad2(d)}`,l=evOn(k).filter(fOk),rl=[],races=rl.length,ch=[...l.map(x=>`<span class="chip${x.type==='event'?' ev':''}" style="${evStyle(x)}">${(([a,b])=>esc(a)+(b?`<span class="pl"> ${esc(b)}</span>`:''))(chipLabel(x))}</span>`),...rl.map(x=>`<span class="chip rn">${esc(x.di==='WM'?'WM':x.di)}<span class="pl"> ${esc(x.o.replace(/ \(.*$/,''))}</span></span>`)];
+ for(let d=1;d<=days;d++){const k=`${tmM}-${pad2(d)}`,l=evOn(k).filter(fOk),rl=[],races=rl.length,ch=[...l.map(x=>`<span class="chip${x.type==='event'?' ev':''}" style="${evStyle(x)}">${(([a,b])=>esc(a)+(b?`<span class="pl" title="${esc(b)}"> ${esc(b)}</span>`:''))(chipLabel(x))}</span>`),...rl.map(x=>`<span class="chip rn">${esc(x.di==='WM'?'WM':x.di)}<span class="pl"> ${esc(x.o.replace(/ \(.*$/,''))}</span></span>`)];
   cells.push(`<button class="tday${k===TODAY?' today':''}${k<TODAY?' past':''}" data-evday="${k}" aria-label="${d}. ${MONL.at(m-1)}: ${l.length} Einträge${races?', '+races+' Rennen':''}"><span class="num">${d}</span>${ch.slice(0,2).join('')}${ch.length>2?`<span class="chip more">+${ch.length-2}</span>`:''}</button>`)}
  const ml=tr.filter(fOk).filter(x=>x.d<=`${tmM}-31`&&endOf(x)>=`${tmM}-01`).sort((a,b)=>a.d.localeCompare(b.d)),mr=[];
  return `<p class="note">${canEdit()?'Tippe auf einen Tag, um eine Trainingseinheit oder ein Ereignis hinzuzufügen.':'Tippe auf einen Tag für die Details. Einträge machen Trainer:innen und der Administrator.'}${DB&&evRemote?'':' Hinweis: Keine Verbindung zur Datenbank – Einträge bleiben vorerst nur auf diesem Gerät.'}</p>
