@@ -1096,8 +1096,9 @@ const renderSheet=()=>{const el=$('sheet');if(!infoOpen&&TTS.on&&TTS.src==='info
  <div class="sb">${l.map(raceCard).join('')||'<div class="empty">Keine Rennen.</div>'}</div>
  <div class="sheetnav">${prev?`<button class="btn ghost sm" data-sheet="${prev}">‹ ${dd(prev).full}</button>`:'<span></span>'}${next?`<button class="btn ghost sm" data-sheet="${next}">${dd(next).full} ›</button>`:''}</div></div></div>`;
  el.querySelector('.x').focus()};
-const nextUpd=()=>{const n=new Date(),t=new Date(n);t.setSeconds(0,0);t.setMinutes(43);if(t<=n)t.setHours(t.getHours()+1);return t};
-const hdrTxt=()=>{const n=new Date(),ms=nextUpd()-n,m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000);return (META&&META.updated?`Stand ${fmtTs(META.updated)} · `:'')+`Update in −${m}:${String(s).padStart(2,'0')}`};
+const UPD_AT=[[6,55],[10,55],[12,55],[14,55],[15,55]];
+const nextUpd=()=>{const n=new Date();for(let d=0;d<2;d++)for(const[h,m]of UPD_AT){const t=new Date(n);t.setDate(n.getDate()+d);t.setHours(h,m,0,0);if(t>n)return t}return n};
+const hdrTxt=()=>{const n=new Date(),ms=nextUpd()-n,m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000);return (META&&META.updated?`Stand ${fmtTs(META.updated)} · `:'')+(m>=60?`nächstes Update ${nextUpd().toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})}`:`Update in −${m}:${String(s).padStart(2,'0')}`)};
 setInterval(()=>{const e=$('today');if(e)e.textContent=hdrTxt()},1000);
 const render=()=>{let v=location.hash.slice(1);if(!me)v='login';else if(needPw())v='pwneu';else if(!V[v]||v==='login'||v==='pwneu')v='start';if(v==='training'&&v!==window._lastV&&isAdmin())fil='Alle';window._lastV=v;$('main').innerHTML=V[v]();lfUpd();
  $('nav').classList.toggle('hide',!me);$('role').classList.toggle('hide',!me);$('sync').classList.toggle('hide',!isAdmin());if(me)$('role').title=me.n+' – abmelden';{const w=$('who');w.classList.toggle('hide',!me);if(me){const rl={admin:'Admin',praesident:'Präsident',trainer:'Trainer:in',athlet:'Athlet:in'}[me.role]||'';w.innerHTML=`${phOk(PHOTOS[me.id])?av(me,'sm'):`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>`}<span class="wn">${esc(me.n)}</span>${rl&&rl!==me.n?`<span class="wr">${rl}</span>`:''}`;w.title=`Mein Profil – angemeldet: ${me.n}${rl?' ('+rl+')':''}`}}

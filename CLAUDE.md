@@ -19,13 +19,8 @@ Gilt für jede Arbeit an dieser App. Auftraggeber: Thomas (LSV NÖ Ski Alpin). I
 - Rollen: Administrator (alles), Präsident (alles sehen, nichts ändern), Trainer:in (eigene Gruppen), Athlet:in (nur ansehen + Notiz an Trainer).
 - Login: Nachname (ohne Nachname: Vorname) + Passwort. Standard-Passwort 1234, beim ersten Login Pflicht zur Änderung (außer `admin` Michi und `admin2` Thomas).
 
-## Automatik
-- Geplante Claude-Aufgabe „NÖ Ski Alpin: Analyse & App-Aktualisierung (stündlich)“, Minute 43: aktualisiert nur Datenzeilen in `index.html` (RAW_PAST, RAW_ATH, RAW_FULL, RAW_SZ, RAW_WC, APP_META, APP_LOG) und pusht. Keinen anderen Code in diesen Zeilen ändern.
-
-## Andere Apps von Thomas
-- Eigene Web-Apps von Thomas (z. B. Chaoten Cash) liegen NICHT hier, sondern in der GitHub-Organisation `lerch-apps` (https://lerch-apps.github.io).
-
-## Banner
-- 4 Rennläufer:innen aus Google-Flow-Videos (Flow-Projekt „Alpine Ski Team Racers“, Green Screen, rote Ski, gelbe Schuhe und Stöcke): `skier-gsm.webp` Riesentorlauf Herr, `skier-gsf.webp` Riesentorlauf Dame (Veo 3.1 Lite), `skier-dh.webp` Abfahrt Herr in der Hocke, `skier-sl.webp` Slalom Dame (Omni 1.2 Flash). Je 190–192 Bilder, 10 Spalten, 234×120 px je Bild.
-- Ablauf: abwechselnd der Reihe nach, mit 40 % Wahrscheinlichkeit fährt ein zweiter kleiner im Hintergrund mit. Riesentorlauf: ganze Szene genau einmal pro Querung (24 Bilder/s). Abfahrt: schnell (170 px/s), schräge Bahnen (links oben→rechts unten, links unten→rechts oben, vorne→hinten), leichtes Auf und Ab. Slalom: 30 Bilder/s, 105 px/s. Köpfe bleiben immer im Banner.
-- Freistellung: KI-Maske (rembg isnet-general-use) + Green-Screen-Key; Skripte lagen im Arbeitsordner (key5.py, build3.py). Schneeflocken als Canvas im Code.
+## Automatik (Thomas, 14.12.2026 – Datenverbrauch senken)
+- Geplante Claude-Aufgabe „NÖ Ski Alpin: Analyse & App-Aktualisierung (7, 11, 13, 15, 16 Uhr)“ läuft **NUR noch 5× täglich**: Start 06:55, 10:55, 12:55, 14:55, 15:55 (Europe/Vienna), damit die Daten um ca. 7, 11, 13, 15 und 16 Uhr aktuell sind. **NICHT mehr stündlich** – nicht wieder auf stündlich stellen.
+- Zusätzlich **nur auf Anfrage**: Bittet Thomas im Chat um eine Aktualisierung, die Aufgabe einmal sofort starten (fire_trigger). Sonst keine weiteren Läufe.
+- Die Aufgabe ändert nur Datenzeilen in `index.html` (RAW_PAST, RAW_ATH, RAW_FULL, RAW_SZ, RAW_WC, APP_META, APP_LOG) und ggf. Datumsänderungen in `oesv.js`, dann push. Quellen per Shell (curl) – fis-ski.com, skizeit.at, noeski.at (mit www.) sind in Thomas' claude.ai-Einstellungen freigegeben; WebFetch funktioniert in unbeaufsichtigten Läufen nicht.
+- Der Countdown in der Kopfzeile (`UPD_AT` in index.html) muss zu diesen Zeiten passen. Bei Zeitplanänderung beides ändern.
